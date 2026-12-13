@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050a12">
+  <link rel="icon" href="data:,">
+  <title>Математический рубеж — 7 класс</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --void: #03070d;
+      --space: #07101b;
+      --panel: rgba(9, 24, 38, .94);
+      --panel-soft: rgba(12, 35, 52, .72);
+      --line: rgba(104, 223, 255, .26);
+      --cyan: #67dcff;
+      --cyan-hot: #b6f3ff;
+      --gold: #ffd85a;
+      --coral: #ff6b6b;
+      --green: #65e6a4;
+      --ink: #f4f8fb;
+      --muted: #9cb0be;
+      --shadow: 0 18px 70px rgba(0, 0, 0, .42);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--void);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(255, 216, 90, .5);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      background: #03070d;
+    }
+    .space-haze {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 25%, rgba(31, 120, 151, .16), transparent 36%),
+        radial-gradient(ellipse at 82% 70%, rgba(124, 55, 81, .12), transparent 32%);
+    }
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: .16;
+      background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(127, 224, 255, .035) 4px);
+    }
+
+    .onboarding {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      perspective: 720px;
+    }
+    .intro-wrap { width: min(760px, 100%); text-align: center; }
+    .intro-mark {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 24px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(103, 220, 255, .5);
+      clip-path: polygon(50% 0, 95% 24%, 95% 76%, 50% 100%, 5% 76%, 5% 24%);
+      background: rgba(11, 30, 46, .82);
+      box-shadow: 0 0 42px rgba(103, 220, 255, .22);
+      animation: markPulse 3s ease-in-out infinite;
+    }
+    .intro-mark svg { width: 64px; height: 64px; }
+    .intro-kicker { color: var(--cyan); font-weight: 800; text-transform: uppercase; font-size: 13px; }
+    .onboarding h1 {
+      margin: 10px auto 14px;
+      max-width: 720px;
+      color: var(--gold);
+      font-size: 56px;
+      line-height: 1.04;
+      text-transform: uppercase;
+      text-shadow: 0 0 24px rgba(255, 216, 90, .24);
+      animation: titleDrift 1.3s ease-out both;
+    }
+    .onboarding p { max-width: 570px; margin: 0 auto 28px; color: #d8e5ec; font-size: 18px; line-height: 1.6; }
+    .name-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      max-width: 540px;
+      margin: auto;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(4, 13, 22, .86);
+      box-shadow: var(--shadow);
+    }
+    .name-form input {
+      min-width: 0;
+      border: 0;
+      border-radius: 5px;
+      padding: 14px 16px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, .06);
+    }
+    .name-form input::placeholder { color: #8297a5; }
+
+    .btn {
+      border: 1px solid rgba(103, 220, 255, .5);
+      border-radius: 6px;
+      padding: 12px 18px;
+      background: rgba(10, 38, 58, .9);
+      color: var(--cyan-hot);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--cyan); box-shadow: 0 0 24px rgba(103, 220, 255, .2); }
+    .btn:active { transform: translateY(0); }
+    .btn.primary { border-color: #d5ae33; background: var(--gold); color: #14120a; box-shadow: 0 0 24px rgba(255, 216, 90, .16); }
+    .btn.primary:hover { box-shadow: 0 0 32px rgba(255, 216, 90, .3); }
+    .btn.success { border-color: rgba(101, 230, 164, .6); background: rgba(18, 72, 55, .75); color: #c9ffe5; }
+    .btn.danger { border-color: rgba(255, 107, 107, .46); background: rgba(74, 25, 34, .7); color: #ffc4c4; }
+    .btn.icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; font-size: 18px; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .app { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      min-height: 72px;
+      display: grid;
+      grid-template-columns: 280px 1fr auto;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(3, 10, 17, .88);
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-symbol {
+      width: 40px; height: 40px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      border: 1px solid var(--cyan);
+      clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      color: var(--gold); background: #0b1d2a; font-weight: 900;
+    }
+    .brand strong { display: block; font-size: 16px; color: var(--gold); text-transform: uppercase; }
+    .brand small { display: block; color: var(--muted); margin-top: 2px; }
+    .xp-wrap { min-width: 0; }
+    .xp-label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .progress-track { height: 7px; overflow: hidden; border: 1px solid rgba(103, 220, 255, .28); background: rgba(255, 255, 255, .05); }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width .55s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 14px var(--cyan); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .profile-chip { text-align: right; margin-right: 8px; }
+    .profile-chip strong, .profile-chip small { display: block; }
+    .profile-chip small { color: var(--cyan); margin-top: 3px; }
+
+    .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: calc(100vh - 72px); }
+    .side-panel {
+      position: sticky;
+      top: 72px;
+      height: calc(100vh - 72px);
+      padding: 22px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(4, 13, 22, .72);
+      overflow-y: auto;
+    }
+    .side-title { margin: 0 0 15px; color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      margin-bottom: 6px; padding: 11px 12px;
+      border: 1px solid transparent; border-radius: 6px;
+      background: transparent; color: #b5c5cf; cursor: pointer; text-align: left; font-weight: 700;
+    }
+    .nav-btn:hover, .nav-btn.active { color: var(--ink); border-color: var(--line); background: rgba(103, 220, 255, .08); }
+    .nav-icon { width: 26px; color: var(--cyan); font-size: 18px; text-align: center; }
+    .side-divider { height: 1px; margin: 20px 0; background: var(--line); }
+    .side-mentor {
+      padding: 15px;
+      border-left: 2px solid var(--gold);
+      background: rgba(255, 216, 90, .055);
+    }
+    .side-mentor b { display: block; color: var(--gold); margin-bottom: 7px; }
+    .side-mentor p { margin: 0; color: var(--muted); line-height: 1.45; font-size: 13px; }
+
+    .content { width: 100%; min-width: 0; padding: 34px clamp(20px, 4vw, 58px) 72px; }
+    .view { display: none; animation: fadeIn .3s ease both; }
+    .view.active { display: block; }
+    .command-band {
+      position: relative;
+      min-height: 286px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+      align-items: center;
+      gap: 30px;
+      overflow: hidden;
+      padding: 42px;
+      border: 1px solid rgba(103, 220, 255, .3);
+      border-radius: var(--radius);
+      background: linear-gradient(112deg, rgba(8, 30, 45, .98), rgba(20, 16, 33, .92));
+      box-shadow: var(--shadow);
+    }
+    .command-band::before, .hud-panel::before, .mission-panel::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(103, 220, 255, .1);
+      pointer-events: none;
+      clip-path: polygon(0 0, 56px 0, 56px 1px, calc(100% - 56px) 1px, calc(100% - 56px) 0, 100% 0, 100% 100%, calc(100% - 38px) 100%, calc(100% - 38px) calc(100% - 1px), 38px calc(100% - 1px), 38px 100%, 0 100%);
+    }
+    .eyebrow { color: var(--cyan); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .command-band h1 { max-width: 710px; margin: 10px 0 14px; font-size: 42px; line-height: 1.08; }
+    .command-band p { max-width: 650px; margin: 0 0 24px; color: #b9cad4; font-size: 17px; line-height: 1.55; }
+    .mission-orbit { position: relative; min-height: 210px; display: grid; place-items: center; }
+    .orbit-ring { position: absolute; border: 1px solid rgba(103, 220, 255, .28); border-radius: 50%; animation: orbitSpin 16s linear infinite; }
+    .orbit-ring.one { width: 190px; height: 190px; border-style: dashed; }
+    .orbit-ring.two { width: 145px; height: 145px; animation-direction: reverse; animation-duration: 11s; }
+    .orbit-ring::after { content: ""; position: absolute; width: 8px; height: 8px; top: -4px; left: 50%; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+    .orbit-planet { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #bdf4ff 0, #3ea2c3 22%, #183c58 62%, #07111b 100%); box-shadow: inset -18px -12px 30px rgba(0,0,0,.45), 0 0 42px rgba(103,220,255,.24); }
+    .orbit-label { position: absolute; bottom: 5px; color: var(--gold); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 42px; }
+    .stat {
+      min-height: 104px; padding: 18px;
+      border-top: 2px solid var(--cyan); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-left: 1px solid var(--line);
+      background: rgba(8, 24, 36, .7);
+    }
+    .stat.gold { border-top-color: var(--gold); }
+    .stat.green { border-top-color: var(--green); }
+    .stat.coral { border-top-color: var(--coral); }
+    .stat small { color: var(--muted); }
+    .stat strong { display: block; margin-top: 8px; font-size: 25px; }
+
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 0 0 18px; }
+    .section-head h2 { margin: 0 0 5px; font-size: 28px; }
+    .section-head p { margin: 0; color: var(--muted); }
+    .sector-key { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+    .key-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--cyan); }
+    .key-dot.lock { background: #51616a; }
+    .key-dot.done { background: var(--green); }
+
+    .galaxy-map { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .planet-card {
+      position: relative;
+      min-height: 204px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 18px;
+      border: 1px solid rgba(103, 220, 255, .22);
+      border-radius: var(--radius);
+      background: rgba(6, 20, 31, .88);
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+      text-align: left;
+    }
+    .planet-card:hover:not(.locked) { transform: translateY(-4px); border-color: rgba(103, 220, 255, .7); box-shadow: 0 14px 34px rgba(0,0,0,.32), 0 0 24px rgba(103,220,255,.08); }
+    .planet-card.locked { cursor: not-allowed; filter: saturate(.35); opacity: .58; }
+    .planet-card.completed { border-color: rgba(101, 230, 164, .42); }
+    .planet-card.current { border-color: rgba(255, 216, 90, .65); box-shadow: inset 0 0 24px rgba(255,216,90,.05); }
+    .planet-top { display: flex; justify-content: space-between; align-items: start; gap: 14px; }
+    .planet-index { color: var(--muted); font-size: 11px; font-weight: 900; }
+    .planet-status { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--cyan); font-size: 13px; }
+    .planet-card.completed .planet-status { color: var(--green); border-color: rgba(101,230,164,.45); }
+    .planet-sphere { width: 54px; height: 54px; margin: 4px 0 12px; border-radius: 50%; box-shadow: inset -10px -8px 18px rgba(0,0,0,.46), 0 0 22px color-mix(in srgb, var(--planet) 35%, transparent); background: radial-gradient(circle at 32% 28%, #eefaff 0, var(--planet) 24%, #112331 75%); }
+    .planet-card h3 { min-height: 42px; margin: 0; font-size: 16px; line-height: 1.3; }
+    .planet-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--muted); font-size: 11px; }
+    .mini-progress { flex: 1; height: 4px; background: rgba(255,255,255,.08); }
+    .mini-progress i { display: block; height: 100%; background: var(--cyan); }
+
+    .badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .badge-card { min-height: 180px; padding: 22px; border: 1px solid var(--line); background: rgba(7, 22, 34, .82); text-align: center; }
+    .badge-card.locked { opacity: .4; filter: grayscale(1); }
+    .badge-gem { width: 64px; height: 64px; display: grid; place-items: center; margin: 0 auto 14px; clip-path: polygon(50% 0, 100% 27%, 82% 100%, 18% 100%, 0 27%); background: rgba(103,220,255,.18); color: var(--gold); font-size: 28px; }
+    .badge-card h3 { margin: 0 0 6px; font-size: 16px; }
+    .badge-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .mission-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(1, 5, 9, .84);
+      backdrop-filter: blur(12px);
+    }
+    .mission-panel {
+      position: relative;
+      width: min(1120px, 100%);
+      height: min(820px, calc(100vh - 48px));
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      border: 1px solid rgba(103, 220, 255, .52);
+      border-radius: var(--radius);
+      background: #07121d;
+      box-shadow: 0 28px 100px rgba(0,0,0,.68), 0 0 48px rgba(103,220,255,.1);
+    }
+    .mission-head { display: flex; align-items: center; gap: 18px; padding: 22px 26px 18px; border-bottom: 1px solid var(--line); }
+    .mission-num { width: 48px; height: 48px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--cyan); color: var(--gold); font-weight: 900; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); background: #0d2638; }
+    .mission-title { min-width: 0; flex: 1; }
+    .mission-title small { color: var(--cyan); text-transform: uppercase; font-weight: 800; }
+    .mission-title h2 { margin: 4px 0 0; font-size: 24px; }
+    .mission-close { margin-left: auto; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 26px; border-bottom: 1px solid var(--line); background: #050e17; }
+    .tab-btn { position: relative; padding: 16px 8px; border: 0; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: transparent; }
+    .tab-btn.active { color: var(--gold); }
+    .tab-btn.active::after { background: var(--gold); box-shadow: 0 0 12px rgba(255,216,90,.5); }
+    .tab-btn.locked { cursor: not-allowed; opacity: .38; }
+    .mission-body { overflow-y: auto; padding: 26px; }
+    .tab-panel { display: none; animation: fadeIn .28s ease both; }
+    .tab-panel.active { display: block; }
+    .lesson-grid { display: grid; grid-template-columns: minmax(300px, .92fr) minmax(340px, 1.08fr); gap: 22px; align-items: start; }
+    .holo-card { position: relative; padding: 22px; border: 1px solid var(--line); background: rgba(10, 32, 48, .62); }
+    .holo-card h3 { margin: 0 0 12px; color: var(--gold); }
+    .holo-card p { color: #bfd0d9; line-height: 1.65; }
+    .formula { display: inline-block; margin: 8px 0; padding: 10px 14px; border-left: 2px solid var(--cyan); background: rgba(103,220,255,.07); color: var(--cyan-hot); font: 700 19px Consolas, monospace; }
+    .mentor-line { display: grid; grid-template-columns: 46px 1fr; gap: 12px; margin-top: 18px; padding: 14px; background: rgba(255,216,90,.06); border: 1px solid rgba(255,216,90,.18); }
+    .mentor-avatar { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #193448; color: var(--gold); border: 1px solid rgba(255,216,90,.4); font-weight: 900; }
+    .mentor-line p { margin: 0; color: #e5dfc0; font-size: 14px; line-height: 1.5; }
+    .viz-card { min-height: 390px; padding: 18px; border: 1px solid rgba(103,220,255,.38); background: rgba(2, 12, 21, .78); overflow: hidden; }
+    .viz-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--cyan); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .live-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+    .live-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: blink 1.5s infinite; }
+    .viz-stage { min-height: 270px; display: grid; place-items: center; }
+    .viz-stage svg { width: 100%; height: auto; max-height: 290px; overflow: visible; }
+    .controls { display: grid; gap: 10px; margin-top: 12px; }
+    .control-row { display: grid; grid-template-columns: 100px minmax(0, 1fr) 64px; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .readout { min-width: 58px; padding: 6px 8px; border: 1px solid var(--line); color: var(--cyan-hot); text-align: center; font-family: Consolas, monospace; }
+    .training-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+    .question-wrap { max-width: 800px; margin: 0 auto; }
+    .question-count { color: var(--cyan); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .question-wrap h3 { margin: 8px 0 20px; font-size: 25px; line-height: 1.35; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .answer-btn { min-height: 58px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 6px; background: rgba(12,34,50,.72); color: var(--ink); text-align: left; cursor: pointer; transition: border-color .18s, background .18s, transform .18s; }
+    .answer-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--cyan); }
+    .answer-btn.correct { border-color: var(--green); background: rgba(30,91,67,.55); }
+    .answer-btn.wrong { border-color: var(--coral); background: rgba(91,35,44,.55); }
+    .feedback { min-height: 76px; margin-top: 16px; padding: 14px 16px; border-left: 3px solid var(--cyan); background: rgba(103,220,255,.06); color: #c9d8df; line-height: 1.5; }
+    .feedback.good { border-left-color: var(--green); }
+    .feedback.bad { border-left-color: var(--coral); }
+    .duel-banner { display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: center; margin-bottom: 24px; padding: 16px; border: 1px solid rgba(255,107,107,.35); background: rgba(81,22,32,.2); }
+    .duel-core { width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--coral); color: var(--coral); box-shadow: 0 0 22px rgba(255,107,107,.22); font-size: 26px; }
+    .duel-banner h3 { margin: 0 0 4px; }
+    .duel-banner p { margin: 0; color: var(--muted); }
+
+    .graph-shell { width: 100%; }
+    .viz-stage:has(.graph-shell) { display: block; width: 100%; }
+    .graph-toolbar { display: grid; grid-template-columns: minmax(160px, 1fr) auto; gap: 8px; margin-bottom: 10px; }
+    .graph-toolbar input { min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 5px; background: #06121e; color: var(--ink); }
+    .graph-canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 260px; border: 1px solid rgba(103,220,255,.3); background: #04101b; }
+    .graph-canvas-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .target-readout { position: absolute; top: 8px; right: 8px; padding: 5px 8px; background: rgba(3,9,15,.84); color: var(--gold); font: 12px Consolas, monospace; border: 1px solid rgba(255,216,90,.28); }
+    .droid-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--green); background: rgba(101,230,164,.06); color: #bfe7d2; font-size: 13px; }
+
+    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; gap: 9px; width: min(360px, calc(100vw - 40px)); }
+    .toast { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--gold); background: rgba(5,18,29,.97); box-shadow: var(--shadow); animation: toastIn .3s ease both; }
+    .toast b { display: block; color: var(--gold); margin-bottom: 3px; }
+    .toast span { color: var(--muted); font-size: 13px; }
+
+    .mobile-map { display: none; }
+    .confirm-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.82); }
+    .confirm-box { width: min(440px, 100%); padding: 26px; border: 1px solid rgba(255,107,107,.5); background: #0b1721; box-shadow: var(--shadow); }
+    .confirm-box h3 { margin: 0 0 8px; }
+    .confirm-box p { color: var(--muted); line-height: 1.5; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+
+    @keyframes markPulse { 50% { filter: brightness(1.35); transform: translateY(-4px); } }
+    @keyframes titleDrift { from { opacity: 0; transform: rotateX(16deg) translateY(22px); } to { opacity: 1; transform: none; } }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    @keyframes blink { 50% { opacity: .25; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+    @keyframes dash { to { stroke-dashoffset: -30; } }
+    .trace { stroke-dasharray: 10 6; animation: dash 1.8s linear infinite; }
+    .pulse-node { transform-box: fill-box; transform-origin: center; animation: markPulse 2.2s ease-in-out infinite; }
+
+    @media (max-width: 1050px) {
+      .galaxy-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .lesson-grid { grid-template-columns: 1fr; }
+      .viz-card { min-height: 340px; }
+      .badge-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .topbar { grid-template-columns: 1fr auto; padding: 9px 14px; }
+      .xp-wrap { order: 3; grid-column: 1 / -1; }
+      .profile-chip { display: none; }
+      .shell { display: block; }
+      .side-panel { display: none; }
+      .content { padding: 22px 16px 88px; }
+      .mobile-map { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: grid; grid-template-columns: repeat(3,1fr); padding: 8px 12px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(3,10,17,.96); backdrop-filter: blur(14px); }
+      .mobile-map .nav-btn { justify-content: center; margin: 0; padding: 8px; font-size: 11px; flex-direction: column; gap: 3px; }
+      .mobile-map .nav-icon { font-size: 16px; }
+      .command-band { grid-template-columns: 1fr; padding: 28px; }
+      .mission-orbit { min-height: 180px; }
+      .galaxy-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mission-overlay { padding: 0; }
+      .mission-panel { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
+      .mission-head { padding: 14px 16px; }
+      .mission-title h2 { font-size: 18px; }
+      .tabs { padding: 0 8px; }
+      .tab-btn { padding: 13px 3px; font-size: 12px; }
+      .mission-body { padding: 16px; }
+    }
+    @media (max-width: 560px) {
+      .onboarding { padding: 20px; }
+      .onboarding h1 { font-size: 38px; }
+      .name-form { grid-template-columns: 1fr; }
+      .brand small { display: none; }
+      .top-actions .btn.danger { display: none; }
+      .command-band { min-height: 0; padding: 23px 20px; }
+      .command-band h1 { font-size: 30px; }
+      .command-band p { font-size: 15px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat { min-height: 92px; padding: 14px; }
+      .stat strong { font-size: 20px; }
+      .galaxy-map { grid-template-columns: 1fr; }
+      .planet-card { min-height: 170px; }
+      .badge-grid { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .sector-key { margin-top: 12px; }
+      .answers { grid-template-columns: 1fr; }
+      .control-row { grid-template-columns: 78px minmax(0,1fr) 54px; }
+      .mission-num { width: 40px; height: 40px; }
+      .mission-title small { font-size: 10px; }
+      .tab-btn span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="space-haze" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <section class="onboarding" id="onboarding">
+    <div class="intro-wrap">
+      <div class="intro-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 5 55 18v27L32 58 9 45V18L32 5Z" stroke="#67dcff" stroke-width="2"/>
+          <path d="m20 42 12-25 12 25M24 34h16" stroke="#ffd85a" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="intro-kicker">Учебная экспедиция · 7 класс</div>
+      <h1>Математический рубеж</h1>
+      <p>Двадцать звёздных систем ждут исследователя. Осваивай законы чисел, прокладывай маршруты на координатных картах и превращай знания в Силу.</p>
+      <form class="name-form" id="nameForm">
+        <input id="playerNameInput" maxlength="24" autocomplete="name" placeholder="Позывной исследователя" aria-label="Имя игрока" required>
+        <button class="btn primary" type="submit">Начать экспедицию</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-symbol">M</div>
+        <div><strong>Математический рубеж</strong><small>Навигационный корпус · 7 класс</small></div>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-label"><span id="xpLabel">Сила: 0 XP</span><span id="nextRankLabel">до следующего ранга: 300</span></div>
+        <div class="progress-track"><div class="progress-fill" id="rankProgress"></div></div>
+      </div>
+      <div class="top-actions">
+        <div class="profile-chip"><strong id="playerName">—</strong><small id="playerRank">Курсант</small></div>
+        <button class="btn icon" id="soundToggle" title="Звук" aria-label="Включить или выключить звук">♪</button>
+        <button class="btn danger" id="resetButton">Сброс</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="side-panel">
+        <p class="side-title">Бортовая система</p>
+        <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span>Центр управления</button>
+        <button class="nav-btn" data-view="map"><span class="nav-icon">◎</span>Карта галактики</button>
+        <button class="nav-btn" data-view="badges"><span class="nav-icon">◇</span>Голокроны</button>
+        <div class="side-divider"></div>
+        <div class="side-mentor"><b>Канал наставника</b><p id="sideTip">Истинное мастерство начинается не с ответа, а с верно поставленного вопроса.</p></div>
+      </aside>
+
+      <main class="content">
+        <section class="view active" id="dashboardView">
+          <div class="command-band">
+            <div>
+              <div class="eyebrow">Текущая директива</div>
+              <h1 id="welcomeTitle">Продолжить экспедицию</h1>
+              <p id="currentMissionText">Загружаем координаты следующей учебной системы.</p>
+              <button class="btn primary" id="continueButton">Открыть миссию</button>
+            </div>
+            <div class="mission-orbit" aria-hidden="true">
+              <div class="orbit-ring one"></div><div class="orbit-ring two"></div><div class="orbit-planet" id="heroPlanet"></div>
+              <div class="orbit-label" id="heroPlanetLabel">Система 01</div>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><small>Очки Силы</small><strong id="statXp">0 XP</strong></div>
+            <div class="stat gold"><small>Пройдено систем</small><strong id="statLevels">0 / 20</strong></div>
+            <div class="stat green"><small>Голокроны</small><strong id="statBadges">0 / 4</strong></div>
+            <div class="stat coral"><small>Ранг</small><strong id="statRank">Курсант</strong></div>
+          </div>
+          <div class="section-head"><div><h2>Ближайшие системы</h2><p>Маршрут открывается последовательно.</p></div><button class="btn" data-jump="map">Вся карта →</button></div>
+          <div class="galaxy-map" id="dashboardMap"></div>
+        </section>
+
+        <section class="view" id="mapView">
+          <div class="section-head"><div><div class="eyebrow">Навигационный архив</div><h2>Карта математической галактики</h2><p>20 систем · 4 этапа в каждой миссии</p></div><div class="sector-key"><span><i class="key-dot"></i>доступно</span><span><i class="key-dot done"></i>пройдено</span><span><i class="key-dot lock"></i>закрыто</span></div></div>
+          <div class="galaxy-map" id="fullMap"></div>
+        </section>
+
+        <section class="view" id="badgesView">
+          <div class="section-head"><div><div class="eyebrow">Архив достижений</div><h2>Коллекция голокронов</h2><p>Редкие кристаллы фиксируют ключевые рубежи экспедиции.</p></div></div>
+          <div class="badge-grid" id="badgeGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-map" aria-label="Основная навигация">
+      <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span>Центр</button>
+      <button class="nav-btn" data-view="map"><span class="nav-icon">◎</span>Карта</button>
+      <button class="nav-btn" data-view="badges"><span class="nav-icon">◇</span>Архив</button>
+    </nav>
+  </div>
+
+  <div class="mission-overlay" id="missionOverlay" hidden>
+    <section class="mission-panel" role="dialog" aria-modal="true" aria-labelledby="missionHeading">
+      <header class="mission-head">
+        <div class="mission-num" id="missionNum">01</div>
+        <div class="mission-title"><small>Учебная миссия</small><h2 id="missionHeading">Тема</h2></div>
+        <button class="btn icon mission-close" id="closeMission" aria-label="Закрыть миссию">×</button>
+      </header>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="theory">◇ <span>Голокрон</span></button>
+        <button class="tab-btn" data-tab="training">⌁ <span>Тренировка</span></button>
+        <button class="tab-btn" data-tab="practice">▦ <span>Практика</span></button>
+        <button class="tab-btn" data-tab="duel">⚡ <span>Поединок</span></button>
+      </div>
+      <div class="mission-body" id="missionBody">
+        <section class="tab-panel active" id="theoryPanel"></section>
+        <section class="tab-panel" id="trainingPanel"></section>
+        <section class="tab-panel" id="practicePanel"></section>
+        <section class="tab-panel" id="duelPanel"></section>
+      </div>
+    </section>
+  </div>
+
+  <div class="confirm-modal" id="confirmModal" hidden>
+    <div class="confirm-box"><h3>Сбросить маршрут?</h3><p>Имя, очки Силы и все открытые системы будут удалены с этого устройства.</p><div class="confirm-actions"><button class="btn" id="cancelReset">Отмена</button><button class="btn danger" id="confirmReset">Сбросить</button></div></div>
+  </div>
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'math-frontier-v1';
+    const STAGE_XP = { theory: 15, training: 20, practice: 30, duel: 50 };
+    const palette = ['#58c7e8','#9d7be8','#e68174','#6ed3a3','#e5b95b','#64a3e5','#db6f9f','#89c765'];
+
+    const levels = [
+      { id:1, title:'Натуральные числа', short:'Натуральные числа', formula:'a + b = b + a', theory:'Натуральные числа помогают считать объекты: 1, 2, 3 и дальше. При сложении и умножении порядок можно менять, а вычисления удобно разбивать на части.', tip:'Сначала оцени порядок результата, затем вычисляй точно. Так легче заметить случайную ошибку.', viz:'natural', practice:[['Вычисли: 125 + 375 × 2',['1000','875','750','625'],1,'Сначала умножение: 375 × 2 = 750, затем 125 + 750 = 875.'],['Какое число следует за 9 999?',['9 910','10 000','9 100','10 999'],1,'После 9 999 идёт 10 000.']], duel:['Корабль прошёл 1 250 км утром и 875 км вечером. Каков весь путь?',['2 025 км','2 125 км','2 225 км','1 125 км'],1,'1 250 + 875 = 2 125 км.'] },
+      { id:2, title:'Обыкновенные и десятичные дроби', short:'Дроби', formula:'3/4 = 0,75', theory:'Дробь показывает часть целого. У обыкновенной дроби есть числитель и знаменатель; десятичная дробь записывает ту же долю через разряды после запятой.', tip:'Чтобы сравнить формы записи, преврати дробь в десятичную: раздели числитель на знаменатель.', viz:'fraction', practice:[['Какая десятичная дробь равна 1/4?',['0,4','0,25','0,14','2,5'],1,'1 ÷ 4 = 0,25.'],['Сложи: 0,6 + 0,35',['0,41','0,65','0,95','1,05'],2,'Выравниваем запятые: 0,60 + 0,35 = 0,95.']], duel:['Энергобак заполнен на 3/5. Какая это часть в десятичной записи?',['0,3','0,5','0,6','0,8'],2,'3 ÷ 5 = 0,6.'] },
+      { id:3, title:'Положительные и отрицательные числа', short:'Знаки и прямая', formula:'−4 < 0 < 3', theory:'Координатная прямая имеет начало отсчёта, положительное направление и единичный отрезок. Положительные числа лежат справа от нуля, отрицательные — слева.', tip:'На прямой больше то число, которое расположено правее.', viz:'numberline', practice:[['Какое число больше?',['−7','−2','Они равны','Нельзя определить'],1,'−2 правее числа −7, поэтому оно больше.'],['Температура была 2°, стала −3°. На сколько градусов понизилась?',['на 1°','на 3°','на 5°','на 6°'],2,'От 2 до 0 — 2°, от 0 до −3 — ещё 3°. Всего 5°.']], duel:['Аппарат был на отметке −4 и поднялся на 7 единиц. Где он оказался?',['−11','−3','3','11'],2,'−4 + 7 = 3.'] },
+      { id:4, title:'Модуль числа', short:'Модуль числа', formula:'|−6| = 6', theory:'Модуль — это расстояние от точки до нуля. Расстояние не бывает отрицательным, поэтому модули противоположных чисел равны.', tip:'Мысленно убери знак числа: модуль показывает только расстояние до нуля.', viz:'absolute', practice:[['Чему равен |−12|?',['−12','0','12','24'],2,'Расстояние от −12 до нуля равно 12.'],['Выбери верное равенство.',['|−5| = −5','|5| = −5','|−5| = 5','|0| = 1'],2,'И 5, и −5 находятся в пяти единицах от нуля.']], duel:['Найди |−8| + |3|.',['−5','5','11','−11'],2,'8 + 3 = 11.'] },
+      { id:5, title:'Рациональные числа и действия', short:'Рациональные числа', formula:'−3 + 7 = 4', theory:'Рациональные числа можно записать как отношение целых чисел. При сложении чисел разных знаков из большего модуля вычитают меньший и сохраняют знак большего модуля.', tip:'Разделяй две задачи: сначала найди модуль результата, затем выбери его знак.', viz:'rational', practice:[['Вычисли: −8 + 3',['−11','−5','5','11'],1,'Модули: 8 − 3 = 5. Больший модуль у −8, знак минус.'],['Вычисли: (−4) × (−6)',['−24','24','10','−10'],1,'Произведение двух отрицательных чисел положительно.']], duel:['Энергия изменилась на −12, затем на +19. Итоговое изменение?',['−31','−7','7','31'],2,'−12 + 19 = 7.'] },
+      { id:6, title:'Числовые и буквенные выражения', short:'Выражения и формулы', formula:'S = v · t', theory:'Буква в выражении обозначает число, которое может меняться. Формула показывает устойчивую связь величин: подставь известные значения и выполни действия в правильном порядке.', tip:'Перед вычислением перепиши выражение с подставленным числом — это уменьшает риск потерять знак.', viz:'expression', practice:[['Найди 3x + 2 при x = 4.',['9','12','14','18'],2,'3 × 4 + 2 = 14.'],['По формуле S = vt найди путь при v = 60, t = 3.',['20','63','180','360'],2,'S = 60 × 3 = 180.']], duel:['Найди значение 2a² − 1 при a = 3.',['11','17','35','5'],1,'2 × 3² − 1 = 2 × 9 − 1 = 17.'] },
+      { id:7, title:'Уравнения с одной переменной', short:'Уравнения', formula:'3x + 2 = 14  ⇒  x = 4', theory:'Уравнение похоже на весы: левая и правая части равны. Чтобы равенство сохранилось, выполняй одно и то же действие с обеими частями.', tip:'Цель — оставить x в одиночестве. Отменяй действия в порядке, обратном исходному.', viz:'equation', practice:[['Реши: x + 7 = 12',['3','5','7','19'],1,'Вычитаем 7 из обеих частей: x = 5.'],['Реши: 4x = 28',['6','7','8','24'],1,'Делим обе части на 4: x = 7.']], duel:['Реши: 3x − 5 = 16',['5','6','7','8'],2,'3x = 21, значит x = 7.'] },
+      { id:8, title:'Текстовые задачи через уравнения', short:'Задачи и уравнения', formula:'x + (x + 4) = 20', theory:'Сначала обозначь неизвестное буквой, затем переведи связи из текста на язык выражений. Полученное уравнение реши и обязательно проверь ответ по условию.', tip:'Подчеркни вопрос задачи и дай x именно той величине, которую проще всего выразить.', viz:'word', practice:[['Одно число на 3 больше другого, их сумма 17. Меньшее число?',['7','8','10','14'],0,'x + (x + 3) = 17; 2x = 14; x = 7.'],['За 3 одинаковых билета заплатили 450 ₽. Цена билета?',['100 ₽','150 ₽','300 ₽','447 ₽'],1,'3x = 450; x = 150.']], duel:['В двух контейнерах 26 деталей, во втором на 6 больше. Сколько в первом?',['8','10','13','16'],1,'x + (x + 6) = 26; 2x = 20; x = 10.'] },
+      { id:9, title:'Координатная плоскость', short:'Координатная плоскость', formula:'A(x; y)', theory:'Положение точки задают двумя координатами: сначала по оси x, затем по оси y. Координаты превращают плоскость в точную звёздную карту.', tip:'Всегда двигайся от начала координат: сначала горизонтально по x, затем вертикально по y.', viz:'coordinates', practice:[['Точка A(−2; 3). В какой четверти она лежит?',['I','II','III','IV'],1,'x отрицателен, y положителен — это II четверть.'],['Какая точка лежит на оси y?',['(3; 0)','(0; −4)','(2; 2)','(−1; 5)'],1,'На оси y координата x равна нулю.']], duel:['Корабль из (1; 2) сместился на 3 вправо и 4 вниз. Новая точка?',['(4; 6)','(−2; −2)','(4; −2)','(−2; 6)'],2,'x: 1 + 3 = 4; y: 2 − 4 = −2.'] },
+      { id:10, title:'Линейная функция и её график', short:'Линейная функция', formula:'y = kx + b', theory:'График линейной функции — прямая. Коэффициент k отвечает за наклон, а b показывает точку пересечения с осью y.', tip:'Для построения прямой достаточно двух точек. Начни с точки (0; b).', viz:'linear', practice:[['Для y = 2x + 1 найди y при x = 3.',['5','6','7','8'],2,'y = 2 × 3 + 1 = 7.'],['Какой график у y = kx + b?',['Окружность','Парабола','Прямая','Луч'],2,'Линейная функция задаёт прямую.']], duel:['У функции y = −3x + 4 чему равен b?',['−3','3','4','−4'],2,'Свободный член b = 4.'] },
+      { id:11, title:'Пропорции и отношения', short:'Пропорции', formula:'a/b = c/d  ⇒  ad = bc', theory:'Отношение сравнивает две величины делением. В пропорции два отношения равны, а произведение крайних членов равно произведению средних.', tip:'Проверяй пропорцию крест-накрест: произведения должны совпасть.', viz:'proportion', practice:[['Найди x: 3/5 = x/20.',['8','12','15','60'],1,'5x = 3 × 20 = 60; x = 12.'],['Отношение 8 к 4 равно…',['1','2','4','12'],1,'8 ÷ 4 = 2.']], duel:['2 робота собирают 12 модулей. Сколько соберут 5 при той же скорости?',['24','30','36','60'],1,'12 ÷ 2 = 6 модулей на робота; 6 × 5 = 30.'] },
+      { id:12, title:'Масштаб', short:'Масштаб', formula:'1 : 100 000', theory:'Масштаб показывает, во сколько раз расстояние на карте меньше реального. В масштабе 1:100 000 один сантиметр карты соответствует 100 000 см на местности, то есть 1 км.', tip:'Перед вычислением обязательно переведи расстояния в одинаковые единицы.', viz:'scale', practice:[['Масштаб 1:100 000. Сколько км в 3 см карты?',['0,3 км','3 км','30 км','300 км'],1,'1 см соответствует 1 км, значит 3 см — 3 км.'],['5 км на местности — это сколько см на карте 1:100 000?',['0,5 см','5 см','50 см','500 см'],1,'В этом масштабе 1 км = 1 см.']], duel:['На карте 1:200 000 маршрут равен 4 см. Реальное расстояние?',['2 км','4 км','8 км','80 км'],2,'1 см = 2 км; 4 см = 8 км.'] },
+      { id:13, title:'Проценты', short:'Проценты', formula:'25% = 25/100 = 0,25', theory:'Один процент — одна сотая часть величины. Чтобы найти p% числа, умножь число на p/100. Чтобы найти процент, раздели часть на целое и умножь на 100%.', tip:'Оцени результат: 10% — это десятая часть, 50% — половина.', viz:'percent', practice:[['Найди 20% от 150.',['20','30','50','75'],1,'150 × 0,2 = 30.'],['15 из 60 — это сколько процентов?',['15%','20%','25%','40%'],2,'15 ÷ 60 × 100% = 25%.']], duel:['Заряд вырос с 80 до 100 единиц. На сколько процентов вырос?',['20%','25%','40%','80%'],1,'Рост 20; 20 ÷ 80 × 100% = 25%.'] },
+      { id:14, title:'Окружность и круг', short:'Окружность и круг', formula:'L = 2πr,  S = πr²', theory:'Окружность — граница круга. Радиус соединяет центр с точкой окружности, диаметр проходит через центр и равен двум радиусам.', tip:'Не путай длину границы L и площадь всей внутренней области S.', viz:'circle', practice:[['Радиус равен 5 см. Диаметр?',['2,5 см','5 см','10 см','25 см'],2,'d = 2r = 10 см.'],['Какая формула задаёт длину окружности?',['πr²','2πr','a²','2a + 2b'],1,'Длина окружности L = 2πr.']], duel:['Найди площадь круга радиуса 3, оставив π.',['3π','6π','9π','18π'],2,'S = π × 3² = 9π.'] },
+      { id:15, title:'Углы и их измерение', short:'Углы', formula:'развёрнутый угол = 180°', theory:'Угол образуют два луча с общим началом. Острый угол меньше 90°, прямой равен 90°, тупой находится между 90° и 180°.', tip:'Сначала сравни угол с прямым — это быстро определит его тип.', viz:'angle', practice:[['Какой угол равен 90°?',['Острый','Прямой','Тупой','Развёрнутый'],1,'По определению прямой угол равен 90°.'],['Угол 135° — это…',['острый','прямой','тупой','полный'],2,'135° больше 90°, но меньше 180°.']], duel:['Два смежных угла. Один 68°. Чему равен второй?',['22°','68°','112°','292°'],2,'Сумма смежных углов 180°: 180 − 68 = 112°.'] },
+      { id:16, title:'Треугольники и признаки равенства', short:'Треугольники', formula:'∠A + ∠B + ∠C = 180°', theory:'Треугольник задают три вершины и три стороны. Два треугольника равны, если совпадают соответствующие элементы по одному из признаков: например, две стороны и угол между ними.', tip:'На рисунке отмечай равные стороны одинаковыми штрихами, углы — одинаковыми дугами.', viz:'triangle', practice:[['Два угла треугольника 50° и 60°. Третий?',['70°','80°','90°','110°'],0,'180 − 50 − 60 = 70°.'],['Сколько сторон у треугольника?',['2','3','4','6'],1,'У треугольника три стороны.']], duel:['Равны две стороны и угол между ними. Какой это признак?',['Первый','Второй','Третий','Не признак'],0,'Первый признак: по двум сторонам и углу между ними.'] },
+      { id:17, title:'Параллельные прямые', short:'Параллельные прямые', formula:'a ∥ b', theory:'Параллельные прямые в одной плоскости не пересекаются. При секущей накрест лежащие углы равны, а сумма односторонних углов равна 180°.', tip:'Ищи букву Z для накрест лежащих углов и букву F для соответственных.', viz:'parallel', practice:[['Если накрест лежащие углы равны, то прямые…',['перпендикулярны','параллельны','совпадают','образуют круг'],1,'Это один из признаков параллельности прямых.'],['Один из односторонних углов 110°. Второй?',['70°','80°','110°','250°'],0,'Их сумма 180°: 180 − 110 = 70°.']], duel:['При параллельных прямых соответственный угол к 64° равен…',['26°','64°','116°','296°'],1,'Соответственные углы при параллельных прямых равны.'] },
+      { id:18, title:'Многочлены и действия с ними', short:'Многочлены', formula:'(3x + 2) + (x − 5) = 4x − 3', theory:'Многочлен — сумма одночленов. Складывать можно только подобные слагаемые: у них одинаковая буквенная часть с теми же степенями.', tip:'Выделяй цветом группы подобных слагаемых, а затем работай только с коэффициентами.', viz:'polynomial', practice:[['Упрости: 3x + 2x − 4.',['5x − 4','5x + 4','6x − 4','x − 4'],0,'3x и 2x подобны: 3x + 2x = 5x.'],['Раскрой: 2(x + 3).',['2x + 3','2x + 5','2x + 6','x + 6'],2,'Умножаем каждое слагаемое на 2.']], duel:['Упрости: 4a − 3 + 2a + 7.',['6a + 4','6a − 10','8a + 4','2a + 4'],0,'4a + 2a = 6a; −3 + 7 = 4.'] },
+      { id:19, title:'Формулы сокращённого умножения', short:'Короткие формулы', formula:'(a + b)² = a² + 2ab + b²', theory:'Формулы сокращённого умножения позволяют быстро раскрывать скобки и узнавать структуру выражения. Средний член квадрата суммы — удвоенное произведение.', tip:'Квадрат суммы — это три части, а не только квадраты двух слагаемых.', viz:'identity', practice:[['Раскрой: (x + 3)².',['x² + 9','x² + 3x + 9','x² + 6x + 9','2x + 9'],2,'x² + 2·x·3 + 3² = x² + 6x + 9.'],['Чему равно (a − b)(a + b)?',['a² + b²','a² − b²','a² − 2ab + b²','a − b²'],1,'Это разность квадратов.']], duel:['Раскрой: (2x − 1)².',['4x² − 1','4x² − 4x + 1','2x² − 4x + 1','4x² + 4x + 1'],1,'(2x)² − 2·2x·1 + 1² = 4x² − 4x + 1.'] },
+      { id:20, title:'Разложение многочленов на множители', short:'Разложение на множители', formula:'ab + ac = a(b + c)', theory:'Разложить на множители — значит представить сумму как произведение. Начинай с общего множителя, затем проверяй знакомые формулы, например разность квадратов.', tip:'После разложения раскрой скобки обратно: исходное выражение должно восстановиться.', viz:'factor', practice:[['Разложи: 3x + 6.',['3(x + 2)','6(x + 1)','3(x + 6)','x(3 + 6)'],0,'Общий множитель 3: 3x + 6 = 3(x + 2).'],['Разложи: x² − 9.',['(x − 9)(x + 1)','(x − 3)²','(x − 3)(x + 3)','x(x − 9)'],2,'x² − 3² = (x − 3)(x + 3).']], duel:['Разложи: 5a² − 10a.',['5a(a − 2)','5(a² − 2)','a(5a − 10a)','10a(a − 1)'],0,'Общий множитель 5a: 5a(a − 2).'] }
+    ];
+
+    const badges = [
+      {at:1, icon:'Ⅰ', title:'Первый сигнал', text:'Завершить первую учебную систему.'},
+      {at:5, icon:'Ⅴ', title:'Навигатор чисел', text:'Освоить пять систем числового сектора.'},
+      {at:10, icon:'Ⅹ', title:'Картограф', text:'Достичь сектора функций и графиков.'},
+      {at:20, icon:'∞', title:'Мастер рубежа', text:'Завершить все двадцать миссий.'}
+    ];
+
+    const defaultState = () => ({ name:'', xp:0, completed:[], progress:{}, sound:true });
+    let state = loadState();
+    let activeLevel = null;
+    let activePractice = 0;
+    let practiceCorrect = new Set();
+    let audioCtx = null;
+
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+    function loadState() {
+      try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
+      catch { return defaultState(); }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function getProgress(id) { return state.progress[id] || {}; }
+    function currentLevelIndex() { return Math.min(state.completed.length, levels.length - 1); }
+    function isUnlocked(id) { return id === 1 || state.completed.includes(id - 1); }
+    function rankInfo(xp=state.xp) {
+      const ranks = [
+        {name:'Курсант', min:0, max:300}, {name:'Падаван чисел', min:300, max:700},
+        {name:'Рыцарь формул', min:700, max:1300}, {name:'Навигатор графиков', min:1300, max:1900},
+        {name:'Мастер математики', min:1900, max:2300}
+      ];
+      return ranks.find(r => xp < r.max) || ranks[ranks.length - 1];
+    }
+
+    function init() {
+      initStars();
+      bindGlobalEvents();
+      if (state.name) showApp(); else $('#playerNameInput').focus();
+    }
+
+    function bindGlobalEvents() {
+      $('#nameForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('#playerNameInput').value.trim();
+        if (!name) return;
+        state.name = name; saveState(); playSound('start'); showApp();
+      });
+      $$('.nav-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      $$('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.jump)));
+      $('#continueButton').addEventListener('click', () => openMission(levels[currentLevelIndex()].id));
+      $('#closeMission').addEventListener('click', closeMission);
+      $('#missionOverlay').addEventListener('click', e => { if (e.target === $('#missionOverlay')) closeMission(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#missionOverlay').hidden) closeMission(); });
+      $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
+      $('#soundToggle').addEventListener('click', () => { state.sound = !state.sound; saveState(); renderHUD(); if (state.sound) playSound('click'); });
+      $('#resetButton').addEventListener('click', () => $('#confirmModal').hidden = false);
+      $('#cancelReset').addEventListener('click', () => $('#confirmModal').hidden = true);
+      $('#confirmReset').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); });
+    }
+
+    function showApp() {
+      $('#onboarding').hidden = true; $('#app').hidden = false; renderAll();
+    }
+
+    function switchView(view) {
+      $$('.view').forEach(v => v.classList.toggle('active', v.id === `${view}View`));
+      $$('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      window.scrollTo({top:0, behavior:'smooth'}); playSound('click');
+    }
+
+    function renderAll() { renderHUD(); renderMaps(); renderBadges(); }
+
+    function renderHUD() {
+      const rank = rankInfo();
+      const span = rank.max - rank.min;
+      const pct = rank.name === 'Мастер математики' ? 100 : Math.min(100, ((state.xp-rank.min)/span)*100);
+      $('#playerName').textContent = state.name;
+      $('#playerRank').textContent = rank.name;
+      $('#xpLabel').textContent = `Сила: ${state.xp} XP`;
+      $('#nextRankLabel').textContent = rank.name === 'Мастер математики' ? 'максимальный ранг' : `до следующего ранга: ${rank.max-state.xp}`;
+      $('#rankProgress').style.width = `${pct}%`;
+      $('#statXp').textContent = `${state.xp} XP`;
+      $('#statLevels').textContent = `${state.completed.length} / 20`;
+      $('#statBadges').textContent = `${badges.filter(b=>state.completed.length>=b.at).length} / 4`;
+      $('#statRank').textContent = rank.name;
+      $('#soundToggle').textContent = state.sound ? '♪' : '×';
+      $('#soundToggle').title = state.sound ? 'Выключить звук' : 'Включить звук';
+      const level = levels[currentLevelIndex()];
+      const allDone = state.completed.length === levels.length;
+      $('#welcomeTitle').textContent = allDone ? `Маршрут завершён, ${state.name}` : `${state.name}, курс на систему ${String(level.id).padStart(2,'0')}`;
+      $('#currentMissionText').textContent = allDone ? 'Все учебные системы исследованы. Можно вернуться к любой миссии и повторить визуализации.' : level.title;
+      $('#continueButton').textContent = allDone ? 'Повторить финальную миссию' : 'Открыть миссию';
+      $('#heroPlanetLabel').textContent = allDone ? 'Маршрут завершён' : `Система ${String(level.id).padStart(2,'0')}`;
+      $('#heroPlanet').style.background = `radial-gradient(circle at 34% 30%, #eefaff 0, ${palette[(level.id-1)%palette.length]} 24%, #183c58 62%, #07111b 100%)`;
+      const tips = ['Не угадывай — строй модель.','График делает связь видимой.','Ошибка показывает, какой шаг стоит проверить.','Формула — это короткая запись закономерности.'];
+      $('#sideTip').textContent = tips[state.completed.length % tips.length];
+    }
+
+    function planetCard(level) {
+      const unlocked = isUnlocked(level.id);
+      const completed = state.completed.includes(level.id);
+      const progress = getProgress(level.id);
+      const doneStages = ['theory','training','practice','duel'].filter(s=>progress[s]).length;
+      const status = completed ? '✓' : unlocked ? '→' : '▣';
+      return `<button class="planet-card ${!unlocked?'locked':''} ${completed?'completed':''} ${unlocked&&!completed?'current':''}" style="--planet:${palette[(level.id-1)%palette.length]}" data-level="${level.id}" ${!unlocked?'disabled':''}>
+        <div><div class="planet-top"><span class="planet-index">СИСТЕМА ${String(level.id).padStart(2,'0')}</span><span class="planet-status">${status}</span></div><div class="planet-sphere"></div><h3>${level.title}</h3></div>
+        <div class="planet-meta"><div class="mini-progress"><i style="width:${doneStages*25}%"></i></div><span>${doneStages}/4</span></div>
+      </button>`;
+    }
+
+    function renderMaps() {
+      const current = currentLevelIndex();
+      $('#fullMap').innerHTML = levels.map(planetCard).join('');
+      const start = Math.max(0, Math.min(current - 1, levels.length - 4));
+      $('#dashboardMap').innerHTML = levels.slice(start, start + 4).map(planetCard).join('');
+      $$('[data-level]').forEach(card => card.addEventListener('click', () => openMission(Number(card.dataset.level))));
+    }
+
+    function renderBadges() {
+      $('#badgeGrid').innerHTML = badges.map(b => {
+        const owned = state.completed.length >= b.at;
+        return `<article class="badge-card ${owned?'':'locked'}"><div class="badge-gem">${b.icon}</div><h3>${b.title}</h3><p>${owned ? b.text : `Закрыто · требуется систем: ${b.at}`}</p></article>`;
+      }).join('');
+    }
+
+    function openMission(id) {
+      const level = levels.find(l=>l.id===id);
+      if (!level || !isUnlocked(id)) return;
+      activeLevel = level; activePractice = 0; practiceCorrect = new Set();
+      $('#missionNum').textContent = String(id).padStart(2,'0');
+      $('#missionHeading').textContent = level.title;
+      $('#missionOverlay').hidden = false;
+      document.body.style.overflow = 'hidden';
+      renderMission(); selectTab(nextOpenStage()); playSound('open');
+    }
+
+    function closeMission() {
+      $('#missionOverlay').hidden = true; document.body.style.overflow = ''; activeLevel = null; renderAll(); playSound('click');
+    }
+
+    function nextOpenStage() {
+      const p = getProgress(activeLevel.id);
+      if (!p.theory) return 'theory';
+      if (!p.training) return 'training';
+      if (!p.practice) return 'practice';
+      return 'duel';
+    }
+
+    function stageUnlocked(stage) {
+      const p = getProgress(activeLevel.id);
+      return stage === 'theory' || (stage === 'training' && p.theory) || (stage === 'practice' && p.training) || (stage === 'duel' && p.practice);
+    }
+
+    function renderMission() {
+      const l = activeLevel;
+      $('#theoryPanel').innerHTML = `<div class="lesson-grid"><div class="holo-card"><h3>Голокрон знания</h3><p>${l.theory}</p><div class="formula">${l.formula}</div><div class="mentor-line"><div class="mentor-avatar">N</div><p><b>Наставник Нова:</b><br>${l.tip}</p></div><div class="training-footer"><button class="btn primary" id="theoryDone">${getProgress(l.id).theory?'Повторить тренировку':'Знание принято'}</button></div></div><div class="viz-card"><div class="viz-head"><span>Голографическая модель</span><span class="live-dot">активна</span></div><div class="viz-stage" id="theoryViz"></div></div></div>`;
+      $('#trainingPanel').innerHTML = `<div class="lesson-grid"><div class="holo-card"><h3>Интерактивная тренировка</h3><p>Изменяй параметры модели и наблюдай, как математическая связь реагирует на твои действия.</p><div class="mentor-line"><div class="mentor-avatar">D</div><p><b>Дроид D-7:</b><br>Датчики синхронизированы. Коснись регуляторов — я обновлю расчёт.</p></div></div><div class="viz-card"><div class="viz-head"><span>Учебный симулятор</span><span class="live-dot">онлайн</span></div><div class="viz-stage" id="trainingViz"></div><div class="controls" id="trainingControls"></div><div class="training-footer"><button class="btn primary" id="trainingDone" disabled>Завершить тренировку</button></div></div></div>`;
+      renderPractice(); renderDuel();
+      renderVisualization(l.viz, $('#theoryViz'), false);
+      renderVisualization(l.viz, $('#trainingViz'), true);
+      $('#theoryDone').addEventListener('click', () => { completeStage('theory'); renderMission(); selectTab('training'); });
+      $('#trainingDone').addEventListener('click', () => { completeStage('training'); renderMission(); selectTab('practice'); });
+      updateTabs();
+    }
+
+    function selectTab(tab) {
+      if (!activeLevel || !stageUnlocked(tab)) { playSound('error'); return; }
+      $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+      $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id===`${tab}Panel`));
+      $('#missionBody').scrollTop = 0; playSound('click');
+      if ((activeLevel.id===9 || activeLevel.id===10) && (tab==='theory'||tab==='training')) setTimeout(()=>initGraphIfPresent(tab==='training'), 40);
+    }
+
+    function updateTabs() {
+      $$('.tab-btn').forEach(b => b.classList.toggle('locked', !stageUnlocked(b.dataset.tab)));
+    }
+
+    function completeStage(stage) {
+      state.progress[activeLevel.id] ||= {};
+      if (!state.progress[activeLevel.id][stage]) {
+        state.progress[activeLevel.id][stage] = true;
+        state.xp += STAGE_XP[stage];
+        toast(`+${STAGE_XP[stage]} XP`, stage==='duel'?'Система исследована':'Этап завершён');
+        playSound(stage==='duel'?'complete':'success');
+      }
+      if (stage==='duel' && !state.completed.includes(activeLevel.id)) {
+        const before = state.completed.length;
+        state.completed.push(activeLevel.id); state.completed.sort((a,b)=>a-b);
+        const badge = badges.find(b=>b.at===state.completed.length && b.at>before);
+        if (badge) setTimeout(()=>toast(`Голокрон: ${badge.title}`,'Новое достижение'), 550);
+      }
+      saveState(); renderAll(); updateTabs();
+    }
+
+    function renderPractice() {
+      const q = activeLevel.practice[activePractice];
+      const done = getProgress(activeLevel.id).practice;
+      $('#practicePanel').innerHTML = `<div class="question-wrap"><div class="question-count">Практика · задача ${activePractice+1} из 2</div><h3>${q[0]}</h3><div class="answers">${q[1].map((a,i)=>`<button class="answer-btn" data-answer="${i}">${a}</button>`).join('')}</div><div class="feedback" id="practiceFeedback">Выбери ответ. Ошибка не отнимает очки — наставник объяснит шаг.</div>${done?'<div class="training-footer"><button class="btn success" id="toDuel">К поединку →</button></div>':''}</div>`;
+      $$('.answer-btn', $('#practicePanel')).forEach(b=>b.addEventListener('click',()=>answerPractice(Number(b.dataset.answer))));
+      $('#toDuel')?.addEventListener('click',()=>selectTab('duel'));
+    }
+
+    function answerPractice(index) {
+      const q = activeLevel.practice[activePractice];
+      const buttons = $$('.answer-btn', $('#practicePanel'));
+      if (index===q[2]) {
+        buttons[index].classList.add('correct'); buttons.forEach(b=>b.disabled=true);
+        $('#practiceFeedback').className='feedback good'; $('#practiceFeedback').innerHTML=`<b>Верно.</b> ${q[3]}`;
+        practiceCorrect.add(activePractice); playSound('success');
+        setTimeout(()=>{
+          if (activePractice<1) { activePractice++; renderPractice(); }
+          else { completeStage('practice'); renderMission(); selectTab('duel'); }
+        }, 850);
+      } else {
+        buttons[index].classList.add('wrong');
+        $('#practiceFeedback').className='feedback bad'; $('#practiceFeedback').innerHTML=`<b>Проверь рассуждение.</b> ${q[3]}`;
+        playSound('error'); setTimeout(()=>buttons[index].classList.remove('wrong'),600);
+      }
+    }
+
+    function renderDuel() {
+      const q = activeLevel.duel;
+      const won = getProgress(activeLevel.id).duel;
+      $('#duelPanel').innerHTML = `<div class="question-wrap"><div class="duel-banner"><div class="duel-core">⚡</div><div><h3>${won?'Поединок завершён':'Финальный поединок'}</h3><p>${won?'Система уже находится под твоей защитой.':'Один точный расчёт откроет следующую систему.'}</p></div></div><div class="question-count">Контрольная задача</div><h3>${q[0]}</h3><div class="answers">${q[1].map((a,i)=>`<button class="answer-btn" data-duel-answer="${i}" ${won?'disabled':''}>${a}</button>`).join('')}</div><div class="feedback ${won?'good':''}" id="duelFeedback">${won?'Решение подтверждено. Можно повторить любую часть миссии.':'Выбери ответ. Попытки не ограничены.'}</div>${won&&activeLevel.id<20?'<div class="training-footer"><button class="btn primary" id="nextMission">Следующая система →</button></div>':''}</div>`;
+      $$('[data-duel-answer]', $('#duelPanel')).forEach(b=>b.addEventListener('click',()=>answerDuel(Number(b.dataset.duelAnswer))));
+      $('#nextMission')?.addEventListener('click',()=>{ const next=activeLevel.id+1; closeMission(); setTimeout(()=>openMission(next),250); });
+    }
+
+    function answerDuel(index) {
+      const q = activeLevel.duel;
+      const buttons = $$('[data-duel-answer]', $('#duelPanel'));
+      if (index===q[2]) {
+        buttons[index].classList.add('correct'); buttons.forEach(b=>b.disabled=true);
+        $('#duelFeedback').className='feedback good'; $('#duelFeedback').innerHTML=`<b>Победа.</b> ${q[3]}`;
+        completeStage('duel'); setTimeout(()=>{ renderDuel(); updateTabs(); },700);
+      } else {
+        buttons[index].classList.add('wrong'); $('#duelFeedback').className='feedback bad';
+        $('#duelFeedback').innerHTML=`<b>Щит выдержал — попробуй ещё.</b> ${q[3]}`;
+        playSound('error'); setTimeout(()=>buttons[index].classList.remove('wrong'),600);
+      }
+    }
+
+    function toast(title, text) {
+      const el=document.createElement('div'); el.className='toast'; el.innerHTML=`<b>${title}</b><span>${text}</span>`; $('#toasts').append(el); setTimeout(()=>el.remove(),3500);
+    }
+
+    function playSound(type) {
+      if (!state.sound) return;
+      try {
+        audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+        const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+        const now=audioCtx.currentTime;
+        const tones={click:[220,.05],open:[110,.18],start:[160,.35],success:[440,.16],error:[120,.16],complete:[260,.45]};
+        const [freq,duration]=tones[type]||tones.click;
+        osc.type=type==='error'?'sawtooth':'sine'; osc.frequency.setValueAtTime(freq,now);
+        if(type==='success'||type==='complete') osc.frequency.exponentialRampToValueAtTime(freq*2,now+duration);
+        gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(.055,now+.015); gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+        osc.connect(gain).connect(audioCtx.destination); osc.start(); osc.stop(now+duration+.02);
+      } catch {}
+    }
+
+    const vizConfigs = {
+      natural:[['a','Слагаемое A',1,20,1,8],['b','Слагаемое B',1,20,1,5]],
+      fraction:[['n','Числитель',1,12,1,3],['d','Знаменатель',2,12,1,4]],
+      numberline:[['x','Координата',-10,10,1,-4]],
+      absolute:[['x','Число',-10,10,1,-6]],
+      rational:[['a','Первое',-10,10,1,-6],['b','Второе',-10,10,1,9]],
+      expression:[['x','Значение x',-5,10,1,4]],
+      equation:[['x','Корень x',-4,10,1,4]],
+      word:[['x','Первый груз',1,14,1,7],['d','Разница',1,8,1,4]],
+      proportion:[['a','Первая группа',1,8,1,3],['m','Множитель',1,6,1,4]],
+      scale:[['cm','На карте, см',1,10,1,4],['km','Км в 1 см',1,5,1,2]],
+      percent:[['p','Процент',1,100,1,25],['n','Величина',20,500,10,200]],
+      circle:[['r','Радиус',1,10,1,5]],
+      angle:[['deg','Угол',0,180,1,68]],
+      triangle:[['apex','Положение',180,420,1,300]],
+      parallel:[['deg','Угол',15,165,1,64]],
+      polynomial:[['a','Коэффициент A',-5,8,1,3],['b','Коэффициент B',-5,8,1,2]],
+      identity:[['a','Сторона a',2,8,1,5],['b','Сторона b',1,6,1,3]],
+      factor:[['a','Общий множитель',1,8,1,3],['b','В скобках',1,8,1,2]]
+    };
+
+    function renderVisualization(type, root, interactive) {
+      if (type==='coordinates' || type==='linear') {
+        const initialMode = type==='coordinates' ? 'points' : 'line';
+        const token = `${root.id}-${type}`;
+        root.innerHTML = `<div class="graph-shell" data-graph data-mode="${initialMode}" data-token="${token}">
+          <div class="graph-toolbar"><input value="${type==='linear'?'y = 2x + 1':'y = x'}" aria-label="Функция"><button class="btn" data-mode-toggle>${initialMode==='points'?'Показать прямую':'Ставить точки'}</button></div>
+          <div class="graph-canvas-wrap"><canvas aria-label="Координатная сетка"></canvas><div class="target-readout">x: — · y: —</div></div>
+          <div class="controls">
+            <label class="control-row"><span>Наклон k</span><input data-coef="k" type="range" min="-5" max="5" step="0.5" value="${type==='linear'?2:1}"><output class="readout">${type==='linear'?'2':'1'}</output></label>
+            <label class="control-row"><span>Сдвиг b</span><input data-coef="b" type="range" min="-5" max="5" step="0.5" value="${type==='linear'?1:0}"><output class="readout">${type==='linear'?'1':'0'}</output></label>
+          </div><div class="droid-line">D-7: ${initialMode==='points'?'Нажми на сетку, чтобы задать координаты маршрута.':'Измени k — наклон прямой обновится мгновенно.'}</div>
+        </div>`;
+        setTimeout(()=>setupGraph(root.querySelector('[data-graph]'), interactive),50);
+        return;
+      }
+
+      const config = vizConfigs[type] || [];
+      const vals = Object.fromEntries(config.map(c=>[c[0],c[5]]));
+      root.innerHTML = visualSVG(type, vals);
+      if (!interactive) return;
+      const controls = $('#trainingControls');
+      controls.innerHTML = config.map(c=>`<label class="control-row"><span>${c[1]}</span><input type="range" data-viz-key="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${c[5]}"><output class="readout">${c[5]}</output></label>`).join('');
+      const doneButton = $('#trainingDone');
+      if (getProgress(activeLevel.id).training) doneButton.disabled=false;
+      $$('[data-viz-key]', controls).forEach(input=>input.addEventListener('input',()=>{
+        vals[input.dataset.vizKey]=Number(input.value);
+        input.nextElementSibling.value=input.value;
+        root.innerHTML=visualSVG(type, vals);
+        doneButton.disabled=false;
+        playTick();
+      }));
+    }
+
+    function svgShell(content, label='Динамическая математическая модель') {
+      return `<svg viewBox="0 0 600 300" role="img" aria-label="${label}">
+        <defs>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <linearGradient id="beam" x1="0" x2="1"><stop stop-color="#67dcff" stop-opacity=".1"/><stop offset=".5" stop-color="#67dcff"/><stop offset="1" stop-color="#67dcff" stop-opacity=".1"/></linearGradient>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#67dcff" stroke-opacity=".09"/></pattern>
+        </defs>
+        <rect width="600" height="300" fill="url(#grid)"/>
+        ${content}
+      </svg>`;
+    }
+
+    function visualSVG(type,v) {
+      const cyan='#67dcff', gold='#ffd85a', green='#65e6a4', coral='#ff6b6b', muted='#9cb0be', dark='#081925';
+      const text=(x,y,s,size=18,color='#f4f8fb',anchor='middle')=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-family="Segoe UI,Arial" font-weight="700" text-anchor="${anchor}">${s}</text>`;
+      const line=(x1,y1,x2,y2,color=cyan,w=2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" ${extra}/>`;
+      if(type==='natural') {
+        const sum=v.a+v.b, dots=Math.min(sum,20);
+        let nodes=''; for(let i=0;i<dots;i++){ const x=110+(i%10)*42,y=145+Math.floor(i/10)*40; nodes+=`<circle cx="${x}" cy="${y}" r="10" fill="${i<v.a?cyan:gold}" opacity=".86" class="pulse-node" style="animation-delay:${i*.04}s"/>`; }
+        return svgShell(`${text(300,55,'Сбор энергетических модулей',17,muted)}${text(190,104,v.a,28,cyan)}${text(300,104,'+',24,gold)}${text(410,104,v.b,28,gold)}${nodes}${text(300,255,`${v.a} + ${v.b} = ${sum}`,28,'#fff')}`);
+      }
+      if(type==='fraction') {
+        const d=Math.max(2,v.d), n=Math.min(v.n,d), x0=70,w=460/d;
+        let cells=''; for(let i=0;i<d;i++) cells+=`<rect x="${x0+i*w}" y="115" width="${w-3}" height="74" fill="${i<n?cyan:dark}" stroke="${cyan}" stroke-opacity=".5"/>`;
+        return svgShell(`${text(300,52,'Доля целого',17,muted)}${cells}${text(300,235,`${n}/${d} = ${(n/d).toFixed(2).replace('.',',')}`,30,gold)}${text(300,268,`${Math.round(n/d*100)}%`,15,green)}`);
+      }
+      if(type==='numberline'||type==='absolute') {
+        const x=v.x, px=300+x*23;
+        let ticks=''; for(let i=-10;i<=10;i++){ const p=300+i*23; ticks+=`${line(p,137,p,153,i===0?gold:muted,i===0?3:1)}${i%2===0?text(p,177,i,11,muted):''}`; }
+        const arc=type==='absolute'?`<path d="M300 128 Q${(300+px)/2} ${70-Math.abs(x)*2} ${px} 128" fill="none" stroke="${gold}" stroke-width="3" stroke-dasharray="8 5" class="trace"/>${text((300+px)/2,66,`расстояние ${Math.abs(x)}`,15,gold)}`:'';
+        return svgShell(`${text(300,45,type==='absolute'?'Модуль — расстояние до нуля':'Координатная прямая',17,muted)}${line(55,145,545,145,cyan,2)}<path d="M545 145l-12-7v14Z" fill="${cyan}"/>${ticks}${arc}<circle cx="${px}" cy="145" r="10" fill="${coral}" filter="url(#glow)"/>${text(px,112,x,18,'#fff')}${text(300,245,type==='absolute'?`|${x}| = ${Math.abs(x)}`:`Координата: ${x}`,28,gold)}`);
+      }
+      if(type==='rational') {
+        const sum=v.a+v.b, p1=300+v.a*18,p2=300+sum*18;
+        let ticks=''; for(let i=-12;i<=12;i+=2){const p=300+i*18;ticks+=`${line(p,142,p,152,muted,1)}${text(p,172,i,10,muted)}`}
+        return svgShell(`${text(300,44,'Сложение направленных величин',17,muted)}${line(70,147,530,147,cyan,2)}${ticks}<path d="M300 115 H${p1}" stroke="${coral}" stroke-width="5" marker-end="url(#none)"/><circle cx="${p1}" cy="115" r="7" fill="${coral}"/><path d="M${p1} 105 H${p2}" stroke="${green}" stroke-width="5"/><circle cx="${p2}" cy="105" r="8" fill="${green}"/>${text(300,225,`${v.a} + (${v.b}) = ${sum}`,30,gold)}`);
+      }
+      if(type==='expression') {
+        const result=3*v.x+2;
+        return svgShell(`${text(300,45,'Поток подстановки',17,muted)}<rect x="70" y="105" width="120" height="70" rx="6" fill="${dark}" stroke="${cyan}"/><rect x="240" y="105" width="120" height="70" rx="6" fill="${dark}" stroke="${gold}"/><rect x="410" y="105" width="120" height="70" rx="6" fill="${dark}" stroke="${green}"/>${text(130,147,`x = ${v.x}`,22,cyan)}${text(300,147,'3x + 2',22,gold)}${text(470,147,result,26,green)}${line(190,140,240,140,cyan,2,'stroke-dasharray="7 4" class="trace"')}${line(360,140,410,140,gold,2,'stroke-dasharray="7 4" class="trace"')}${text(300,235,`3 · ${v.x} + 2 = ${result}`,27,'#fff')}`);
+      }
+      if(type==='equation') {
+        const right=3*v.x+2;
+        return svgShell(`${text(300,40,'Баланс равенства',17,muted)}${line(160,120,440,120,gold,5)}<polygon points="300,120 270,220 330,220" fill="${dark}" stroke="${cyan}" stroke-width="2"/><path d="M170 120 135 190H205Z" fill="none" stroke="${cyan}" stroke-width="2"/><path d="M430 120 395 190H465Z" fill="none" stroke="${cyan}" stroke-width="2"/>${text(170,178,`3·${v.x}+2`,18,cyan)}${text(430,178,right,22,green)}${text(300,260,`3x + 2 = ${right}  ⇒  x = ${v.x}`,24,gold)}`);
+      }
+      if(type==='word') {
+        const total=v.x+(v.x+v.d);
+        const blocks=(count,y,color)=>Array.from({length:Math.min(count,14)},(_,i)=>`<rect x="${90+i*29}" y="${y}" width="23" height="23" fill="${color}" opacity=".8"/>`).join('');
+        return svgShell(`${text(300,40,'Перевод условия в модель',17,muted)}${text(70,104,'I',14,cyan)}${blocks(v.x,85,cyan)}${text(70,160,'II',14,gold)}${blocks(v.x+v.d,141,gold)}${text(300,215,`x + (x + ${v.d}) = ${total}`,26,'#fff')}${text(300,258,`x = ${v.x}`,22,green)}`);
+      }
+      if(type==='proportion') {
+        const c=v.a*v.m;
+        return svgShell(`${text(300,40,'Масштабирование отношений',17,muted)}<rect x="105" y="80" width="130" height="65" fill="${dark}" stroke="${cyan}"/><rect x="365" y="80" width="130" height="65" fill="${dark}" stroke="${gold}"/><rect x="105" y="165" width="130" height="65" fill="${dark}" stroke="${cyan}"/><rect x="365" y="165" width="130" height="65" fill="${dark}" stroke="${gold}"/>${text(170,120,v.a,26,cyan)}${text(430,120,c,26,gold)}${text(170,205,1,26,cyan)}${text(430,205,v.m,26,gold)}${line(235,112,365,112,green,2,'stroke-dasharray="8 5" class="trace"')}${line(235,197,365,197,green,2,'stroke-dasharray="8 5" class="trace"')}${text(300,268,`${v.a}/1 = ${c}/${v.m}`,24,'#fff')}`);
+      }
+      if(type==='scale') {
+        const real=v.cm*v.km;
+        return svgShell(`${text(300,38,'Два масштаба одного маршрута',17,muted)}<path d="M85 105 C180 45 250 155 330 100 S470 60 520 110" fill="none" stroke="${cyan}" stroke-width="4" stroke-dasharray="10 6" class="trace"/><circle cx="85" cy="105" r="8" fill="${green}"/><circle cx="520" cy="110" r="8" fill="${coral}"/>${text(300,150,`карта: ${v.cm} см`,18,cyan)}${line(100,205,500,205,gold,5)}${text(300,245,`местность: ${real} км`,25,gold)}${text(300,278,`1 см = ${v.km} км`,14,muted)}`);
+      }
+      if(type==='percent') {
+        const p=v.p, amount=v.n*p/100, circumference=2*Math.PI*76, dash=circumference*p/100;
+        return svgShell(`${text(300,38,'Процентный реактор',17,muted)}<circle cx="210" cy="145" r="76" fill="none" stroke="#193244" stroke-width="22"/><circle cx="210" cy="145" r="76" fill="none" stroke="${gold}" stroke-width="22" stroke-dasharray="${dash} ${circumference-dash}" transform="rotate(-90 210 145)" filter="url(#glow)"/>${text(210,154,`${p}%`,29,'#fff')}<rect x="350" y="92" width="170" height="106" fill="${dark}" stroke="${cyan}"/>${text(435,125,`${p}% от ${v.n}`,17,muted)}${text(435,170,amount.toFixed(1).replace('.0',''),30,green)}${text(300,268,`${v.n} · ${p}/100 = ${amount.toFixed(1).replace('.0','')}`,21,gold)}`);
+      }
+      if(type==='circle') {
+        const r=22+v.r*9, cx=285,cy=145;
+        return svgShell(`${text(300,35,'Геометрический сканер',17,muted)}<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(103,220,255,.09)" stroke="${cyan}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="5" fill="${gold}"/>${line(cx,cy,cx+r,cy,gold,3)}${text(cx+r/2,cy-12,`r = ${v.r}`,16,gold)}${text(300,250,`L ≈ ${(2*Math.PI*v.r).toFixed(1)}   ·   S ≈ ${(Math.PI*v.r*v.r).toFixed(1)}`,23,'#fff')}`);
+      }
+      if(type==='angle') {
+        const rad=-v.deg*Math.PI/180, x=190+150*Math.cos(rad),y=210+150*Math.sin(rad);
+        const kind=v.deg<90?'острый':v.deg===90?'прямой':v.deg<180?'тупой':'развёрнутый';
+        return svgShell(`${text(300,35,'Угловой визир',17,muted)}${line(190,210,440,210,cyan,4)}${line(190,210,x,y,gold,4)}<circle cx="190" cy="210" r="7" fill="${coral}"/><path d="M270 210 A80 80 0 ${v.deg>90?1:0} 0 ${190+80*Math.cos(rad)} ${210+80*Math.sin(rad)}" fill="none" stroke="${green}" stroke-width="3" stroke-dasharray="6 4"/>${text(380,82,`${v.deg}°`,32,gold)}${text(380,120,kind,17,green)}`);
+      }
+      if(type==='triangle') {
+        const a=v.apex, area=Math.round(Math.abs((a-90)*130-(510-90)*(-80))/2/100);
+        return svgShell(`${text(300,35,'Стабилизация треугольника',17,muted)}<polygon points="90,225 510,225 ${a},95" fill="rgba(103,220,255,.08)" stroke="${cyan}" stroke-width="3"/><circle cx="90" cy="225" r="6" fill="${gold}"/><circle cx="510" cy="225" r="6" fill="${gold}"/><circle cx="${a}" cy="95" r="8" fill="${coral}" filter="url(#glow)"/>${text(78,250,'A',15,gold)}${text(522,250,'B',15,gold)}${text(a,78,'C',15,coral)}${text(300,270,`A + B + C = 180°  ·  индекс площади ${area}`,19,'#fff')}`);
+      }
+      if(type==='parallel') {
+        const other=180-v.deg;
+        return svgShell(`${text(300,35,'Сканирование параллельности',17,muted)}${line(70,95,530,95,cyan,4)}${line(70,215,530,215,cyan,4)}${line(190,260,400,50,gold,4)}<path d="M362 95 A38 38 0 0 0 385 122" fill="none" stroke="${green}" stroke-width="4"/><path d="M238 215 A38 38 0 0 0 215 188" fill="none" stroke="${green}" stroke-width="4"/>${text(405,122,`${v.deg}°`,18,green)}${text(198,190,`${v.deg}°`,18,green)}${text(300,270,`Накрест лежащие равны · смежный ${other}°`,18,'#fff')}`);
+      }
+      if(type==='polynomial') {
+        const sum=v.a+v.b;
+        const chips=(n,y,color)=>Array.from({length:Math.min(Math.abs(n),8)},(_,i)=>`<rect x="${145+i*38}" y="${y}" width="28" height="46" rx="4" fill="${color}" opacity=".8"/>`).join('');
+        return svgShell(`${text(300,38,'Группировка подобных слагаемых',17,muted)}${chips(v.a,75,v.a<0?coral:cyan)}${text(105,105,`${v.a}x`,20,cyan)}${text(300,147,'+',25,gold)}${chips(v.b,165,v.b<0?coral:gold)}${text(105,195,`${v.b}x`,20,gold)}${text(300,260,`${v.a}x + ${v.b}x = ${sum}x`,28,green)}`);
+      }
+      if(type==='identity') {
+        const total=v.a+v.b, scale=180/total, aw=v.a*scale,bw=v.b*scale,x=210,y=60;
+        return svgShell(`${text(95,38,'Площадь доказывает формулу',16,muted,'start')}<rect x="${x}" y="${y}" width="180" height="180" fill="none" stroke="${cyan}" stroke-width="3"/><rect x="${x}" y="${y}" width="${aw}" height="${aw}" fill="rgba(103,220,255,.35)"/><rect x="${x+aw}" y="${y}" width="${bw}" height="${aw}" fill="rgba(255,216,90,.32)"/><rect x="${x}" y="${y+aw}" width="${aw}" height="${bw}" fill="rgba(255,216,90,.32)"/><rect x="${x+aw}" y="${y+aw}" width="${bw}" height="${bw}" fill="rgba(101,230,164,.35)"/>${text(x+aw/2,y+aw/2,`a²`,18,cyan)}${text(x+aw+bw/2,y+aw/2,`ab`,15,gold)}${text(x+aw/2,y+aw+bw/2,`ab`,15,gold)}${text(x+aw+bw/2,y+aw+bw/2,`b²`,15,green)}${text(300,275,`(${v.a} + ${v.b})² = ${v.a*v.a} + ${2*v.a*v.b} + ${v.b*v.b}`,21,'#fff')}`);
+      }
+      if(type==='factor') {
+        const total=v.a*v.b;
+        let cells=''; for(let r=0;r<v.a;r++)for(let c=0;c<v.b;c++)cells+=`<rect x="${190+c*32}" y="${62+r*27}" width="27" height="22" fill="${(r+c)%2?cyan:gold}" opacity=".75"/>`;
+        return svgShell(`${text(300,35,'Перестройка суммы в произведение',17,muted)}${cells}${text(160,145,`${v.a} ряда`,15,cyan)}${text(440,145,`${v.b} столбца`,15,gold)}${text(300,250,`${v.a} · x + ${v.a} · ${v.b} = ${v.a}(x + ${v.b})`,25,'#fff')}${text(300,280,`общий множитель: ${v.a}`,15,green)}`);
+      }
+      return svgShell(text(300,150,'Модель загружается…',20,muted));
+    }
+
+    function setupGraph(shell, interactive) {
+      if (!shell || shell.dataset.ready==='1') { shell?._resize?.(); return; }
+      shell.dataset.ready='1';
+      const canvas=shell.querySelector('canvas'), ctx=canvas.getContext('2d');
+      const input=shell.querySelector('.graph-toolbar input');
+      const toggle=shell.querySelector('[data-mode-toggle]');
+      const readout=shell.querySelector('.target-readout');
+      const droid=shell.querySelector('.droid-line');
+      const points=[];
+      let k=Number(shell.querySelector('[data-coef="k"]').value), b=Number(shell.querySelector('[data-coef="b"]').value);
+      let mode=shell.dataset.mode;
+      function markInteraction(){ if(interactive && $('#trainingDone')) $('#trainingDone').disabled=false; }
+      function resize(){
+        const rect=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
+        if(!rect.width||!rect.height) return;
+        canvas.width=Math.round(rect.width*dpr); canvas.height=Math.round(rect.height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); draw();
+      }
+      function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+        ctx.clearRect(0,0,w,h); ctx.fillStyle='#04101b';ctx.fillRect(0,0,w,h);
+        const step=Math.max(24,Math.min(42,w/14)), ox=w/2,oy=h/2;
+        ctx.lineWidth=1;ctx.strokeStyle='rgba(103,220,255,.12)';
+        for(let x=ox%step;x<w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+        for(let y=oy%step;y<h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+        ctx.strokeStyle='rgba(255,216,90,.72)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();
+        ctx.fillStyle='rgba(156,176,190,.8)';ctx.font='11px Segoe UI';
+        for(let i=-Math.floor(ox/step);i<=Math.floor(ox/step);i++){if(i)ctx.fillText(i,ox+i*step+3,oy+14)}
+        for(let i=-Math.floor(oy/step);i<=Math.floor(oy/step);i++){if(i)ctx.fillText(-i,ox+5,oy+i*step-4)}
+        if(mode==='line'){
+          const x1=-ox/step,x2=(w-ox)/step,y1=k*x1+b,y2=k*x2+b;
+          ctx.strokeStyle='#67dcff';ctx.shadowColor='#67dcff';ctx.shadowBlur=9;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,oy-y1*step);ctx.lineTo(w,oy-y2*step);ctx.stroke();ctx.shadowBlur=0;
+          [[0,b],[1,k+b]].forEach(([x,y])=>{ctx.fillStyle='#ffd85a';ctx.beginPath();ctx.arc(ox+x*step,oy-y*step,5,0,Math.PI*2);ctx.fill()});
+        }
+        points.forEach((p,i)=>{ctx.strokeStyle='#ffd85a';ctx.fillStyle='#65e6a4';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox+p.x*step,oy-p.y*step,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(`${String.fromCharCode(65+i)}(${p.x}; ${p.y})`,ox+p.x*step+10,oy-p.y*step-9)});
+        shell._graph={step,ox,oy};
+      }
+      function setCoefficients(nk,nb,updateInput=true){
+        k=nk;b=nb;
+        const ks=shell.querySelector('[data-coef="k"]'),bs=shell.querySelector('[data-coef="b"]');
+        ks.value=Math.max(-5,Math.min(5,k));bs.value=Math.max(-5,Math.min(5,b));ks.nextElementSibling.value=Number(k.toFixed(2));bs.nextElementSibling.value=Number(b.toFixed(2));
+        if(updateInput)input.value=`y = ${Number(k.toFixed(2))}x ${b<0?'−':'+'} ${Math.abs(Number(b.toFixed(2)))}`;
+        droid.textContent=`D-7: Наклон k = ${k}; пересечение с осью y в точке (0; ${b}).`;draw();markInteraction();
+      }
+      function parseFunction(){
+        let s=input.value.toLowerCase().replace(/,/g,'.').replace(/\s/g,'').replace(/^y=/,'').replace(/−/g,'-');
+        const m=s.match(/^([+-]?(?:\d*\.?\d+)?)x(?:([+-]\d*\.?\d+))?$/);
+        if(!m){ input.style.borderColor='#ff6b6b';droid.textContent='D-7: Формат не распознан. Пример: y = -2x + 3';playSound('error');return; }
+        const raw=m[1]; const nk=raw===''||raw==='+'?1:raw==='-'?-1:Number(raw); const nb=m[2]?Number(m[2]):0;
+        input.style.borderColor='';mode='line';shell.dataset.mode=mode;toggle.textContent='Ставить точки';setCoefficients(nk,nb,false);playSound('success');
+      }
+      shell.querySelectorAll('[data-coef]').forEach(range=>range.addEventListener('input',()=>{
+        const val=Number(range.value); if(range.dataset.coef==='k')k=val;else b=val; setCoefficients(k,b);playTick();
+      }));
+      input.addEventListener('change',parseFunction); input.addEventListener('keydown',e=>{if(e.key==='Enter')parseFunction()});
+      toggle.addEventListener('click',()=>{mode=mode==='line'?'points':'line';shell.dataset.mode=mode;toggle.textContent=mode==='points'?'Показать прямую':'Ставить точки';droid.textContent=mode==='points'?'D-7: Режим маршрута. Нажимай на узлы координатной сетки.':'D-7: Режим функции. Прямая снова в поле сканера.';draw();markInteraction();playSound('click')});
+      canvas.addEventListener('click',e=>{
+        const rect=canvas.getBoundingClientRect(),g=shell._graph;if(!g)return;
+        const x=Math.round((e.clientX-rect.left-g.ox)/g.step),y=Math.round((g.oy-(e.clientY-rect.top))/g.step);
+        readout.textContent=`x: ${x} · y: ${y}`;
+        if(mode==='points'){if(points.length>=5)points.shift();points.push({x,y});droid.textContent=`D-7: Точка (${x}; ${y}) добавлена в маршрут.`;draw()}
+        else droid.textContent=`D-7: Целеуказание (${x}; ${y}). На прямой при x = ${x}: y = ${Number((k*x+b).toFixed(2))}.`;
+        markInteraction();playSound('click');
+      });
+      const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);shell._draw=draw;shell._resize=resize;resize();
+    }
+
+    function initGraphIfPresent(training) {
+      const root=training?$('#trainingViz'):$('#theoryViz');
+      const shell=root?.querySelector('[data-graph]'); if(shell) setupGraph(shell,training); shell?._resize?.();
+    }
+
+    let lastTick=0;
+    function playTick(){const now=performance.now();if(now-lastTick>90){playSound('click');lastTick=now}}
+
+    function initStars() {
+      const canvas=$('#starfield'),ctx=canvas.getContext('2d');let stars=[],w=0,h=0,mouseX=0,mouseY=0;
+      function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=`${w}px`;canvas.style.height=`${h}px`;ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(220,Math.floor(w*h/7000));stars=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*1.8+.2,s:Math.random()*1.5+.3}))}
+      function frame(t){ctx.clearRect(0,0,w,h);ctx.fillStyle='#03070d';ctx.fillRect(0,0,w,h);for(const s of stars){s.y+=s.z*.07;if(s.y>h)s.y=0;const px=s.x+mouseX*s.z,py=s.y+mouseY*s.z;ctx.globalAlpha=.25+.6*(.5+.5*Math.sin(t*.001*s.z+s.x));ctx.fillStyle=s.z>1.3?'#b6f3ff':'#fff';ctx.fillRect(px,py,s.s,s.s)}ctx.globalAlpha=1;requestAnimationFrame(frame)}
+      addEventListener('resize',resize,{passive:true});addEventListener('pointermove',e=>{mouseX=(e.clientX/w-.5)*4;mouseY=(e.clientY/h-.5)*4},{passive:true});resize();requestAnimationFrame(frame);
+    }
+
+    init();
+  </script>
+</body>
+</html>
