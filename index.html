@@ -106,25 +106,35 @@
     .onboarding p { max-width: 570px; margin: 0 auto 28px; color: #d8e5ec; font-size: 18px; line-height: 1.6; }
     .name-form {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      max-width: 540px;
+      gap: 14px;
+      max-width: 620px;
       margin: auto;
-      padding: 9px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: rgba(4, 13, 22, .86);
-      box-shadow: var(--shadow);
+      text-align: left;
     }
-    .name-form input {
+    .name-field { display: grid; gap: 6px; color: var(--cyan-hot); font-weight: 700; }
+    .name-field input {
       min-width: 0;
-      border: 0;
+      border: 1px solid var(--line);
       border-radius: 5px;
       padding: 14px 16px;
       color: var(--ink);
-      background: rgba(255, 255, 255, .06);
+      background: rgba(4, 13, 22, .86);
     }
-    .name-form input::placeholder { color: #8297a5; }
+    .name-field input::placeholder { color: #8297a5; }
+    .difficulty-field { min-width: 0; padding: 0; margin: 0; border: 0; }
+    .difficulty-field legend { margin-bottom: 7px; padding: 0; color: var(--cyan-hot); font-weight: 700; }
+    .difficulty-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .difficulty-option {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 9px;
+      min-height: 78px; padding: 11px 10px; border: 1px solid var(--line); border-radius: 6px;
+      color: var(--ink); background: rgba(4, 13, 22, .86); cursor: pointer;
+    }
+    .difficulty-option:hover { border-color: var(--cyan); }
+    .difficulty-option:has(:checked) { border-color: var(--gold); background: rgba(255, 216, 90, .1); }
+    .difficulty-option input { margin: 3px 0 0; accent-color: var(--gold); }
+    .difficulty-option strong, .difficulty-option small { display: block; overflow-wrap: anywhere; }
+    .difficulty-option small { margin-top: 3px; color: var(--muted); line-height: 1.35; }
+    .name-form > .btn { justify-self: end; }
 
     .btn {
       border: 1px solid rgba(103, 220, 255, .5);
@@ -259,6 +269,17 @@
     .section-head h2 { margin: 0 0 5px; font-size: 28px; }
     .section-head p { margin: 0; color: var(--muted); }
     .sector-key { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+    .map-access { margin: 0 0 18px; padding: 12px 0; border-block: 1px solid var(--line); }
+    .map-access-form, .map-access-active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .map-access-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-weight: 700; }
+    .map-access-field input {
+      width: 94px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line);
+      border-radius: 6px; background: #06121e; color: var(--ink); text-align: center;
+    }
+    .map-access-field input[aria-invalid="true"] { border-color: var(--coral); }
+    .map-access-message { margin: 8px 0 0; color: #ffc4c4; font-size: 14px; }
+    .map-access-message:empty { margin: 0; }
+    .map-access-active strong { color: var(--green); }
     .key-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--cyan); }
     .key-dot.lock { background: #51616a; }
     .key-dot.done { background: var(--green); }
@@ -359,19 +380,26 @@
 
     .question-wrap { max-width: 800px; margin: 0 auto; }
     .question-count { color: var(--cyan); font-size: 12px; font-weight: 900; text-transform: uppercase; }
-    .question-wrap h3 { margin: 8px 0 20px; font-size: 25px; line-height: 1.35; }
-    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .answer-btn { min-height: 58px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 6px; background: rgba(12,34,50,.72); color: var(--ink); text-align: left; cursor: pointer; transition: border-color .18s, background .18s, transform .18s; }
-    .answer-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--cyan); }
-    .answer-btn.correct { border-color: var(--green); background: rgba(30,91,67,.55); }
-    .answer-btn.wrong { border-color: var(--coral); background: rgba(91,35,44,.55); }
-    .feedback { min-height: 76px; margin-top: 16px; padding: 14px 16px; border-left: 3px solid var(--cyan); background: rgba(103,220,255,.06); color: #c9d8df; line-height: 1.5; }
+    .question-wrap h3 { margin: 8px 0 20px; font-size: 22px; line-height: 1.45; overflow-wrap: anywhere; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; padding: 0; margin: 0; border: 0; }
+    .answer-field { display: grid; gap: 6px; align-content: end; min-width: 0; color: #d3e0e8; }
+    .answer-field input { width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #06121e; }
+    .answer-field input[aria-invalid="true"] { border-color: var(--coral); }
+    .answer-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 56px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: rgba(12,34,50,.72); cursor: pointer; overflow-wrap: anywhere; }
+    .answer-choice:has(:checked), .answer-choice:hover { border-color: var(--cyan); }
+    .answer-choice input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--gold); }
+    .answer-format { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .challenge-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .feedback { min-height: 60px; margin-top: 16px; padding: 12px 14px; border-left: 3px solid var(--cyan); background: rgba(103,220,255,.06); color: #c9d8df; line-height: 1.5; overflow-wrap: anywhere; }
     .feedback.good { border-left-color: var(--green); }
     .feedback.bad { border-left-color: var(--coral); }
     .duel-banner { display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: center; margin-bottom: 24px; padding: 16px; border: 1px solid rgba(255,107,107,.35); background: rgba(81,22,32,.2); }
     .duel-core { width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--coral); color: var(--coral); box-shadow: 0 0 22px rgba(255,107,107,.22); font-size: 26px; }
     .duel-banner h3 { margin: 0 0 4px; }
     .duel-banner p { margin: 0; color: var(--muted); }
+    .duel-shield { display: flex; gap: 5px; width: min(100%, 180px); margin-top: 10px; }
+    .duel-shield i { flex: 1; height: 5px; background: var(--coral); box-shadow: 0 0 9px rgba(255,107,107,.35); }
+    .duel-shield i.broken { background: rgba(255,107,107,.18); box-shadow: none; }
 
     .graph-shell { width: 100%; }
     .viz-stage:has(.graph-shell) { display: block; width: 100%; }
@@ -382,7 +410,7 @@
     .target-readout { position: absolute; top: 8px; right: 8px; padding: 5px 8px; background: rgba(3,9,15,.84); color: var(--gold); font: 12px Consolas, monospace; border: 1px solid rgba(255,216,90,.28); }
     .droid-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--green); background: rgba(101,230,164,.06); color: #bfe7d2; font-size: 13px; }
 
-    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; gap: 9px; width: min(360px, calc(100vw - 40px)); }
+    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; gap: 9px; width: min(360px, calc(100vw - 40px)); pointer-events: none; }
     .toast { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--gold); background: rgba(5,18,29,.97); box-shadow: var(--shadow); animation: toastIn .3s ease both; }
     .toast b { display: block; color: var(--gold); margin-bottom: 3px; }
     .toast span { color: var(--muted); font-size: 13px; }
@@ -434,8 +462,14 @@
     }
     @media (max-width: 560px) {
       .onboarding { padding: 20px; }
-      .onboarding h1 { font-size: 38px; }
-      .name-form { grid-template-columns: 1fr; }
+      .onboarding h1 { font-size: 26px; }
+      .onboarding p { font-size: 14px; line-height: 1.45; margin-bottom: 14px; }
+      .intro-mark { width: 56px; height: 56px; margin-bottom: 12px; }
+      .intro-mark svg { width: 32px; height: 32px; }
+      .name-form { gap: 10px; }
+      .difficulty-options { grid-template-columns: 1fr; }
+      .difficulty-option { min-height: 0; padding-block: 7px; }
+      .name-form > .btn { justify-self: stretch; }
       .brand small { display: none; }
       .top-actions .btn.danger { display: none; }
       .command-band { min-height: 0; padding: 23px 20px; }
@@ -450,10 +484,14 @@
       .section-head { display: block; }
       .sector-key { margin-top: 12px; }
       .answers { grid-template-columns: 1fr; }
+      .question-wrap h3 { font-size: 19px; }
+      .duel-banner { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
+      .duel-core { width: 44px; height: 44px; font-size: 20px; }
       .control-row { grid-template-columns: 78px minmax(0,1fr) 54px; }
       .mission-num { width: 40px; height: 40px; }
       .mission-title small { font-size: 10px; }
-      .tab-btn span { display: none; }
+      .tab-btn { font-size: 11px; overflow-wrap: anywhere; }
+      .tab-btn .tab-glyph { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
@@ -477,8 +515,9 @@
       <h1>Математический рубеж</h1>
       <p>Двадцать звёздных систем ждут исследователя. Осваивай законы чисел, прокладывай маршруты на координатных картах и превращай знания в Силу.</p>
       <form class="name-form" id="nameForm">
-        <input id="playerNameInput" maxlength="24" autocomplete="name" placeholder="Позывной исследователя" aria-label="Имя игрока" required>
-        <button class="btn primary" type="submit">Начать экспедицию</button>
+        <label class="name-field"><span>Имя игрока</span><input id="playerNameInput" maxlength="24" autocomplete="name" placeholder="Позывной исследователя" required></label>
+        <fieldset class="difficulty-field"><legend>Уровень сложности</legend><div class="difficulty-options" id="difficultyOptions"></div></fieldset>
+        <button class="btn primary" id="registerButton" type="submit">Начать экспедицию</button>
       </form>
     </div>
   </section>
@@ -514,7 +553,7 @@
         <section class="view active" id="dashboardView">
           <div class="command-band">
             <div>
-              <div class="eyebrow">Текущая директива</div>
+              <div class="eyebrow" id="currentDifficulty">Текущая директива</div>
               <h1 id="welcomeTitle">Продолжить экспедицию</h1>
               <p id="currentMissionText">Загружаем координаты следующей учебной системы.</p>
               <button class="btn primary" id="continueButton">Открыть миссию</button>
@@ -526,16 +565,29 @@
           </div>
           <div class="stats-grid">
             <div class="stat"><small>Очки Силы</small><strong id="statXp">0 XP</strong></div>
-            <div class="stat gold"><small>Пройдено систем</small><strong id="statLevels">0 / 20</strong></div>
+            <div class="stat gold"><small>Освоено тем</small><strong id="statLevels">0 / 20</strong></div>
             <div class="stat green"><small>Голокроны</small><strong id="statBadges">0 / 4</strong></div>
             <div class="stat coral"><small>Ранг</small><strong id="statRank">Курсант</strong></div>
           </div>
-          <div class="section-head"><div><h2>Ближайшие системы</h2><p>Маршрут открывается последовательно.</p></div><button class="btn" data-jump="map">Вся карта →</button></div>
+          <div class="section-head"><div><h2>Ближайшие системы</h2><p id="routeStatus">Маршрут открывается последовательно.</p></div><button class="btn" data-jump="map">Вся карта →</button></div>
           <div class="galaxy-map" id="dashboardMap"></div>
         </section>
 
         <section class="view" id="mapView">
           <div class="section-head"><div><div class="eyebrow">Навигационный архив</div><h2>Карта математической галактики</h2><p>20 систем · 4 этапа в каждой миссии</p></div><div class="sector-key"><span><i class="key-dot"></i>доступно</span><span><i class="key-dot done"></i>пройдено</span><span><i class="key-dot lock"></i>закрыто</span></div></div>
+          <div class="map-access">
+            <form class="map-access-form" id="mapAccessForm">
+              <label class="map-access-field">Код доступа
+                <input id="mapAccessCode" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="mapAccessMessage" required>
+              </label>
+              <button class="btn" type="submit">Открыть уровни</button>
+            </form>
+            <div class="map-access-active" id="mapAccessActive" hidden>
+              <strong>Все уровни доступны</strong>
+              <button class="btn" id="restoreRoute" type="button">Вернуть порядок</button>
+            </div>
+            <p class="map-access-message" id="mapAccessMessage" role="status"></p>
+          </div>
           <div class="galaxy-map" id="fullMap"></div>
         </section>
 
@@ -561,10 +613,10 @@
         <button class="btn icon mission-close" id="closeMission" aria-label="Закрыть миссию">×</button>
       </header>
       <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="theory">◇ <span>Голокрон</span></button>
-        <button class="tab-btn" data-tab="training">⌁ <span>Тренировка</span></button>
-        <button class="tab-btn" data-tab="practice">▦ <span>Практика</span></button>
-        <button class="tab-btn" data-tab="duel">⚡ <span>Поединок</span></button>
+        <button class="tab-btn active" data-tab="theory"><span class="tab-glyph" aria-hidden="true">◇</span> <span>Голокрон</span></button>
+        <button class="tab-btn" data-tab="training"><span class="tab-glyph" aria-hidden="true">⌁</span> <span>Тренировка</span></button>
+        <button class="tab-btn" data-tab="practice"><span class="tab-glyph" aria-hidden="true">▦</span> <span>Практика</span></button>
+        <button class="tab-btn" data-tab="duel"><span class="tab-glyph" aria-hidden="true">⚡</span> <span>Поединок</span></button>
       </div>
       <div class="mission-body" id="missionBody">
         <section class="tab-panel active" id="theoryPanel"></section>
@@ -582,31 +634,433 @@
 
   <script>
     const STORAGE_KEY = 'math-frontier-v1';
+    const MAP_ACCESS_CODE = '9205';
+    const ASSESSMENT_VERSION = 3;
+    const DIFFICULTIES = {
+      basic: {label:'Базовый', practice:2, duel:1, description:'Исходные задания'},
+      standard: {label:'Стандартный', practice:5, duel:3, description:'Короткие задания'},
+      hard: {label:'Сложный', practice:2, duel:4, description:'Многошаговые задачи'}
+    };
+    const CHALLENGE_COUNT = DIFFICULTIES.standard;
+    const validDifficulty = mode => Object.hasOwn(DIFFICULTIES, mode);
     const STAGE_XP = { theory: 15, training: 20, practice: 30, duel: 50 };
     const palette = ['#58c7e8','#9d7be8','#e68174','#6ed3a3','#e5b95b','#64a3e5','#db6f9f','#89c765'];
 
     const levels = [
-      { id:1, title:'Натуральные числа', short:'Натуральные числа', formula:'a + b = b + a', theory:'Натуральные числа помогают считать объекты: 1, 2, 3 и дальше. При сложении и умножении порядок можно менять, а вычисления удобно разбивать на части.', tip:'Сначала оцени порядок результата, затем вычисляй точно. Так легче заметить случайную ошибку.', viz:'natural', practice:[['Вычисли: 125 + 375 × 2',['1000','875','750','625'],1,'Сначала умножение: 375 × 2 = 750, затем 125 + 750 = 875.'],['Какое число следует за 9 999?',['9 910','10 000','9 100','10 999'],1,'После 9 999 идёт 10 000.']], duel:['Корабль прошёл 1 250 км утром и 875 км вечером. Каков весь путь?',['2 025 км','2 125 км','2 225 км','1 125 км'],1,'1 250 + 875 = 2 125 км.'] },
-      { id:2, title:'Обыкновенные и десятичные дроби', short:'Дроби', formula:'3/4 = 0,75', theory:'Дробь показывает часть целого. У обыкновенной дроби есть числитель и знаменатель; десятичная дробь записывает ту же долю через разряды после запятой.', tip:'Чтобы сравнить формы записи, преврати дробь в десятичную: раздели числитель на знаменатель.', viz:'fraction', practice:[['Какая десятичная дробь равна 1/4?',['0,4','0,25','0,14','2,5'],1,'1 ÷ 4 = 0,25.'],['Сложи: 0,6 + 0,35',['0,41','0,65','0,95','1,05'],2,'Выравниваем запятые: 0,60 + 0,35 = 0,95.']], duel:['Энергобак заполнен на 3/5. Какая это часть в десятичной записи?',['0,3','0,5','0,6','0,8'],2,'3 ÷ 5 = 0,6.'] },
-      { id:3, title:'Положительные и отрицательные числа', short:'Знаки и прямая', formula:'−4 < 0 < 3', theory:'Координатная прямая имеет начало отсчёта, положительное направление и единичный отрезок. Положительные числа лежат справа от нуля, отрицательные — слева.', tip:'На прямой больше то число, которое расположено правее.', viz:'numberline', practice:[['Какое число больше?',['−7','−2','Они равны','Нельзя определить'],1,'−2 правее числа −7, поэтому оно больше.'],['Температура была 2°, стала −3°. На сколько градусов понизилась?',['на 1°','на 3°','на 5°','на 6°'],2,'От 2 до 0 — 2°, от 0 до −3 — ещё 3°. Всего 5°.']], duel:['Аппарат был на отметке −4 и поднялся на 7 единиц. Где он оказался?',['−11','−3','3','11'],2,'−4 + 7 = 3.'] },
-      { id:4, title:'Модуль числа', short:'Модуль числа', formula:'|−6| = 6', theory:'Модуль — это расстояние от точки до нуля. Расстояние не бывает отрицательным, поэтому модули противоположных чисел равны.', tip:'Мысленно убери знак числа: модуль показывает только расстояние до нуля.', viz:'absolute', practice:[['Чему равен |−12|?',['−12','0','12','24'],2,'Расстояние от −12 до нуля равно 12.'],['Выбери верное равенство.',['|−5| = −5','|5| = −5','|−5| = 5','|0| = 1'],2,'И 5, и −5 находятся в пяти единицах от нуля.']], duel:['Найди |−8| + |3|.',['−5','5','11','−11'],2,'8 + 3 = 11.'] },
-      { id:5, title:'Рациональные числа и действия', short:'Рациональные числа', formula:'−3 + 7 = 4', theory:'Рациональные числа можно записать как отношение целых чисел. При сложении чисел разных знаков из большего модуля вычитают меньший и сохраняют знак большего модуля.', tip:'Разделяй две задачи: сначала найди модуль результата, затем выбери его знак.', viz:'rational', practice:[['Вычисли: −8 + 3',['−11','−5','5','11'],1,'Модули: 8 − 3 = 5. Больший модуль у −8, знак минус.'],['Вычисли: (−4) × (−6)',['−24','24','10','−10'],1,'Произведение двух отрицательных чисел положительно.']], duel:['Энергия изменилась на −12, затем на +19. Итоговое изменение?',['−31','−7','7','31'],2,'−12 + 19 = 7.'] },
-      { id:6, title:'Числовые и буквенные выражения', short:'Выражения и формулы', formula:'S = v · t', theory:'Буква в выражении обозначает число, которое может меняться. Формула показывает устойчивую связь величин: подставь известные значения и выполни действия в правильном порядке.', tip:'Перед вычислением перепиши выражение с подставленным числом — это уменьшает риск потерять знак.', viz:'expression', practice:[['Найди 3x + 2 при x = 4.',['9','12','14','18'],2,'3 × 4 + 2 = 14.'],['По формуле S = vt найди путь при v = 60, t = 3.',['20','63','180','360'],2,'S = 60 × 3 = 180.']], duel:['Найди значение 2a² − 1 при a = 3.',['11','17','35','5'],1,'2 × 3² − 1 = 2 × 9 − 1 = 17.'] },
-      { id:7, title:'Уравнения с одной переменной', short:'Уравнения', formula:'3x + 2 = 14  ⇒  x = 4', theory:'Уравнение похоже на весы: левая и правая части равны. Чтобы равенство сохранилось, выполняй одно и то же действие с обеими частями.', tip:'Цель — оставить x в одиночестве. Отменяй действия в порядке, обратном исходному.', viz:'equation', practice:[['Реши: x + 7 = 12',['3','5','7','19'],1,'Вычитаем 7 из обеих частей: x = 5.'],['Реши: 4x = 28',['6','7','8','24'],1,'Делим обе части на 4: x = 7.']], duel:['Реши: 3x − 5 = 16',['5','6','7','8'],2,'3x = 21, значит x = 7.'] },
-      { id:8, title:'Текстовые задачи через уравнения', short:'Задачи и уравнения', formula:'x + (x + 4) = 20', theory:'Сначала обозначь неизвестное буквой, затем переведи связи из текста на язык выражений. Полученное уравнение реши и обязательно проверь ответ по условию.', tip:'Подчеркни вопрос задачи и дай x именно той величине, которую проще всего выразить.', viz:'word', practice:[['Одно число на 3 больше другого, их сумма 17. Меньшее число?',['7','8','10','14'],0,'x + (x + 3) = 17; 2x = 14; x = 7.'],['За 3 одинаковых билета заплатили 450 ₽. Цена билета?',['100 ₽','150 ₽','300 ₽','447 ₽'],1,'3x = 450; x = 150.']], duel:['В двух контейнерах 26 деталей, во втором на 6 больше. Сколько в первом?',['8','10','13','16'],1,'x + (x + 6) = 26; 2x = 20; x = 10.'] },
-      { id:9, title:'Координатная плоскость', short:'Координатная плоскость', formula:'A(x; y)', theory:'Положение точки задают двумя координатами: сначала по оси x, затем по оси y. Координаты превращают плоскость в точную звёздную карту.', tip:'Всегда двигайся от начала координат: сначала горизонтально по x, затем вертикально по y.', viz:'coordinates', practice:[['Точка A(−2; 3). В какой четверти она лежит?',['I','II','III','IV'],1,'x отрицателен, y положителен — это II четверть.'],['Какая точка лежит на оси y?',['(3; 0)','(0; −4)','(2; 2)','(−1; 5)'],1,'На оси y координата x равна нулю.']], duel:['Корабль из (1; 2) сместился на 3 вправо и 4 вниз. Новая точка?',['(4; 6)','(−2; −2)','(4; −2)','(−2; 6)'],2,'x: 1 + 3 = 4; y: 2 − 4 = −2.'] },
-      { id:10, title:'Линейная функция и её график', short:'Линейная функция', formula:'y = kx + b', theory:'График линейной функции — прямая. Коэффициент k отвечает за наклон, а b показывает точку пересечения с осью y.', tip:'Для построения прямой достаточно двух точек. Начни с точки (0; b).', viz:'linear', practice:[['Для y = 2x + 1 найди y при x = 3.',['5','6','7','8'],2,'y = 2 × 3 + 1 = 7.'],['Какой график у y = kx + b?',['Окружность','Парабола','Прямая','Луч'],2,'Линейная функция задаёт прямую.']], duel:['У функции y = −3x + 4 чему равен b?',['−3','3','4','−4'],2,'Свободный член b = 4.'] },
-      { id:11, title:'Пропорции и отношения', short:'Пропорции', formula:'a/b = c/d  ⇒  ad = bc', theory:'Отношение сравнивает две величины делением. В пропорции два отношения равны, а произведение крайних членов равно произведению средних.', tip:'Проверяй пропорцию крест-накрест: произведения должны совпасть.', viz:'proportion', practice:[['Найди x: 3/5 = x/20.',['8','12','15','60'],1,'5x = 3 × 20 = 60; x = 12.'],['Отношение 8 к 4 равно…',['1','2','4','12'],1,'8 ÷ 4 = 2.']], duel:['2 робота собирают 12 модулей. Сколько соберут 5 при той же скорости?',['24','30','36','60'],1,'12 ÷ 2 = 6 модулей на робота; 6 × 5 = 30.'] },
-      { id:12, title:'Масштаб', short:'Масштаб', formula:'1 : 100 000', theory:'Масштаб показывает, во сколько раз расстояние на карте меньше реального. В масштабе 1:100 000 один сантиметр карты соответствует 100 000 см на местности, то есть 1 км.', tip:'Перед вычислением обязательно переведи расстояния в одинаковые единицы.', viz:'scale', practice:[['Масштаб 1:100 000. Сколько км в 3 см карты?',['0,3 км','3 км','30 км','300 км'],1,'1 см соответствует 1 км, значит 3 см — 3 км.'],['5 км на местности — это сколько см на карте 1:100 000?',['0,5 см','5 см','50 см','500 см'],1,'В этом масштабе 1 км = 1 см.']], duel:['На карте 1:200 000 маршрут равен 4 см. Реальное расстояние?',['2 км','4 км','8 км','80 км'],2,'1 см = 2 км; 4 см = 8 км.'] },
-      { id:13, title:'Проценты', short:'Проценты', formula:'25% = 25/100 = 0,25', theory:'Один процент — одна сотая часть величины. Чтобы найти p% числа, умножь число на p/100. Чтобы найти процент, раздели часть на целое и умножь на 100%.', tip:'Оцени результат: 10% — это десятая часть, 50% — половина.', viz:'percent', practice:[['Найди 20% от 150.',['20','30','50','75'],1,'150 × 0,2 = 30.'],['15 из 60 — это сколько процентов?',['15%','20%','25%','40%'],2,'15 ÷ 60 × 100% = 25%.']], duel:['Заряд вырос с 80 до 100 единиц. На сколько процентов вырос?',['20%','25%','40%','80%'],1,'Рост 20; 20 ÷ 80 × 100% = 25%.'] },
-      { id:14, title:'Окружность и круг', short:'Окружность и круг', formula:'L = 2πr,  S = πr²', theory:'Окружность — граница круга. Радиус соединяет центр с точкой окружности, диаметр проходит через центр и равен двум радиусам.', tip:'Не путай длину границы L и площадь всей внутренней области S.', viz:'circle', practice:[['Радиус равен 5 см. Диаметр?',['2,5 см','5 см','10 см','25 см'],2,'d = 2r = 10 см.'],['Какая формула задаёт длину окружности?',['πr²','2πr','a²','2a + 2b'],1,'Длина окружности L = 2πr.']], duel:['Найди площадь круга радиуса 3, оставив π.',['3π','6π','9π','18π'],2,'S = π × 3² = 9π.'] },
-      { id:15, title:'Углы и их измерение', short:'Углы', formula:'развёрнутый угол = 180°', theory:'Угол образуют два луча с общим началом. Острый угол меньше 90°, прямой равен 90°, тупой находится между 90° и 180°.', tip:'Сначала сравни угол с прямым — это быстро определит его тип.', viz:'angle', practice:[['Какой угол равен 90°?',['Острый','Прямой','Тупой','Развёрнутый'],1,'По определению прямой угол равен 90°.'],['Угол 135° — это…',['острый','прямой','тупой','полный'],2,'135° больше 90°, но меньше 180°.']], duel:['Два смежных угла. Один 68°. Чему равен второй?',['22°','68°','112°','292°'],2,'Сумма смежных углов 180°: 180 − 68 = 112°.'] },
-      { id:16, title:'Треугольники и признаки равенства', short:'Треугольники', formula:'∠A + ∠B + ∠C = 180°', theory:'Треугольник задают три вершины и три стороны. Два треугольника равны, если совпадают соответствующие элементы по одному из признаков: например, две стороны и угол между ними.', tip:'На рисунке отмечай равные стороны одинаковыми штрихами, углы — одинаковыми дугами.', viz:'triangle', practice:[['Два угла треугольника 50° и 60°. Третий?',['70°','80°','90°','110°'],0,'180 − 50 − 60 = 70°.'],['Сколько сторон у треугольника?',['2','3','4','6'],1,'У треугольника три стороны.']], duel:['Равны две стороны и угол между ними. Какой это признак?',['Первый','Второй','Третий','Не признак'],0,'Первый признак: по двум сторонам и углу между ними.'] },
-      { id:17, title:'Параллельные прямые', short:'Параллельные прямые', formula:'a ∥ b', theory:'Параллельные прямые в одной плоскости не пересекаются. При секущей накрест лежащие углы равны, а сумма односторонних углов равна 180°.', tip:'Ищи букву Z для накрест лежащих углов и букву F для соответственных.', viz:'parallel', practice:[['Если накрест лежащие углы равны, то прямые…',['перпендикулярны','параллельны','совпадают','образуют круг'],1,'Это один из признаков параллельности прямых.'],['Один из односторонних углов 110°. Второй?',['70°','80°','110°','250°'],0,'Их сумма 180°: 180 − 110 = 70°.']], duel:['При параллельных прямых соответственный угол к 64° равен…',['26°','64°','116°','296°'],1,'Соответственные углы при параллельных прямых равны.'] },
-      { id:18, title:'Многочлены и действия с ними', short:'Многочлены', formula:'(3x + 2) + (x − 5) = 4x − 3', theory:'Многочлен — сумма одночленов. Складывать можно только подобные слагаемые: у них одинаковая буквенная часть с теми же степенями.', tip:'Выделяй цветом группы подобных слагаемых, а затем работай только с коэффициентами.', viz:'polynomial', practice:[['Упрости: 3x + 2x − 4.',['5x − 4','5x + 4','6x − 4','x − 4'],0,'3x и 2x подобны: 3x + 2x = 5x.'],['Раскрой: 2(x + 3).',['2x + 3','2x + 5','2x + 6','x + 6'],2,'Умножаем каждое слагаемое на 2.']], duel:['Упрости: 4a − 3 + 2a + 7.',['6a + 4','6a − 10','8a + 4','2a + 4'],0,'4a + 2a = 6a; −3 + 7 = 4.'] },
-      { id:19, title:'Формулы сокращённого умножения', short:'Короткие формулы', formula:'(a + b)² = a² + 2ab + b²', theory:'Формулы сокращённого умножения позволяют быстро раскрывать скобки и узнавать структуру выражения. Средний член квадрата суммы — удвоенное произведение.', tip:'Квадрат суммы — это три части, а не только квадраты двух слагаемых.', viz:'identity', practice:[['Раскрой: (x + 3)².',['x² + 9','x² + 3x + 9','x² + 6x + 9','2x + 9'],2,'x² + 2·x·3 + 3² = x² + 6x + 9.'],['Чему равно (a − b)(a + b)?',['a² + b²','a² − b²','a² − 2ab + b²','a − b²'],1,'Это разность квадратов.']], duel:['Раскрой: (2x − 1)².',['4x² − 1','4x² − 4x + 1','2x² − 4x + 1','4x² + 4x + 1'],1,'(2x)² − 2·2x·1 + 1² = 4x² − 4x + 1.'] },
-      { id:20, title:'Разложение многочленов на множители', short:'Разложение на множители', formula:'ab + ac = a(b + c)', theory:'Разложить на множители — значит представить сумму как произведение. Начинай с общего множителя, затем проверяй знакомые формулы, например разность квадратов.', tip:'После разложения раскрой скобки обратно: исходное выражение должно восстановиться.', viz:'factor', practice:[['Разложи: 3x + 6.',['3(x + 2)','6(x + 1)','3(x + 6)','x(3 + 6)'],0,'Общий множитель 3: 3x + 6 = 3(x + 2).'],['Разложи: x² − 9.',['(x − 9)(x + 1)','(x − 3)²','(x − 3)(x + 3)','x(x − 9)'],2,'x² − 3² = (x − 3)(x + 3).']], duel:['Разложи: 5a² − 10a.',['5a(a − 2)','5(a² − 2)','a(5a − 10a)','10a(a − 1)'],0,'Общий множитель 5a: 5a(a − 2).'] }
+      { id:1, title:'Натуральные числа', short:'Натуральные числа', formula:'a + b = b + a', theory:'Натуральные числа помогают считать объекты: 1, 2, 3 и дальше. При сложении и умножении порядок можно менять, а вычисления удобно разбивать на части.', tip:'Сначала оцени порядок результата, затем вычисляй точно. Так легче заметить случайную ошибку.', viz:'natural' },
+      { id:2, title:'Обыкновенные и десятичные дроби', short:'Дроби', formula:'3/4 = 0,75', theory:'Дробь показывает часть целого. У обыкновенной дроби есть числитель и знаменатель; десятичная дробь записывает ту же долю через разряды после запятой.', tip:'Чтобы сравнить формы записи, преврати дробь в десятичную: раздели числитель на знаменатель.', viz:'fraction' },
+      { id:3, title:'Положительные и отрицательные числа', short:'Знаки и прямая', formula:'−4 < 0 < 3', theory:'Координатная прямая имеет начало отсчёта, положительное направление и единичный отрезок. Положительные числа лежат справа от нуля, отрицательные — слева.', tip:'На прямой больше то число, которое расположено правее.', viz:'numberline' },
+      { id:4, title:'Модуль числа', short:'Модуль числа', formula:'|−6| = 6', theory:'Модуль — это расстояние от точки до нуля. Расстояние не бывает отрицательным, поэтому модули противоположных чисел равны.', tip:'Мысленно убери знак числа: модуль показывает только расстояние до нуля.', viz:'absolute' },
+      { id:5, title:'Рациональные числа и действия', short:'Рациональные числа', formula:'−3 + 7 = 4', theory:'Рациональные числа можно записать как отношение целых чисел. При сложении чисел разных знаков из большего модуля вычитают меньший и сохраняют знак большего модуля.', tip:'Разделяй две задачи: сначала найди модуль результата, затем выбери его знак.', viz:'rational' },
+      { id:6, title:'Числовые и буквенные выражения', short:'Выражения и формулы', formula:'S = v · t', theory:'Буква в выражении обозначает число, которое может меняться. Формула показывает устойчивую связь величин: подставь известные значения и выполни действия в правильном порядке.', tip:'Перед вычислением перепиши выражение с подставленным числом — это уменьшает риск потерять знак.', viz:'expression' },
+      { id:7, title:'Уравнения с одной переменной', short:'Уравнения', formula:'3x + 2 = 14  ⇒  x = 4', theory:'Уравнение похоже на весы: левая и правая части равны. Чтобы равенство сохранилось, выполняй одно и то же действие с обеими частями.', tip:'Цель — оставить x в одиночестве. Отменяй действия в порядке, обратном исходному.', viz:'equation' },
+      { id:8, title:'Текстовые задачи через уравнения', short:'Задачи и уравнения', formula:'x + (x + 4) = 20', theory:'Сначала обозначь неизвестное буквой, затем переведи связи из текста на язык выражений. Полученное уравнение реши и обязательно проверь ответ по условию.', tip:'Подчеркни вопрос задачи и дай x именно той величине, которую проще всего выразить.', viz:'word' },
+      { id:9, title:'Координатная плоскость', short:'Координатная плоскость', formula:'A(x; y)', theory:'Положение точки задают двумя координатами: сначала по оси x, затем по оси y. Координаты превращают плоскость в точную звёздную карту.', tip:'Всегда двигайся от начала координат: сначала горизонтально по x, затем вертикально по y.', viz:'coordinates' },
+      { id:10, title:'Линейная функция и её график', short:'Линейная функция', formula:'y = kx + b', theory:'График линейной функции — прямая. Коэффициент k отвечает за наклон, а b показывает точку пересечения с осью y.', tip:'Для построения прямой достаточно двух точек. Начни с точки (0; b).', viz:'linear' },
+      { id:11, title:'Пропорции и отношения', short:'Пропорции', formula:'a/b = c/d  ⇒  ad = bc', theory:'Отношение сравнивает две величины делением. В пропорции два отношения равны, а произведение крайних членов равно произведению средних.', tip:'Проверяй пропорцию крест-накрест: произведения должны совпасть.', viz:'proportion' },
+      { id:12, title:'Масштаб', short:'Масштаб', formula:'1 : 100 000', theory:'Масштаб показывает, во сколько раз расстояние на карте меньше реального. В масштабе 1:100 000 один сантиметр карты соответствует 100 000 см на местности, то есть 1 км.', tip:'Перед вычислением обязательно переведи расстояния в одинаковые единицы.', viz:'scale' },
+      { id:13, title:'Проценты', short:'Проценты', formula:'25% = 25/100 = 0,25', theory:'Один процент — одна сотая часть величины. Чтобы найти p% числа, умножь число на p/100. Чтобы найти процент, раздели часть на целое и умножь на 100%.', tip:'Оцени результат: 10% — это десятая часть, 50% — половина.', viz:'percent' },
+      { id:14, title:'Окружность и круг', short:'Окружность и круг', formula:'L = 2πr,  S = πr²', theory:'Окружность — граница круга. Радиус соединяет центр с точкой окружности, диаметр проходит через центр и равен двум радиусам.', tip:'Не путай длину границы L и площадь всей внутренней области S.', viz:'circle' },
+      { id:15, title:'Углы и их измерение', short:'Углы', formula:'развёрнутый угол = 180°', theory:'Угол образуют два луча с общим началом. Острый угол меньше 90°, прямой равен 90°, тупой находится между 90° и 180°.', tip:'Сначала сравни угол с прямым — это быстро определит его тип.', viz:'angle' },
+      { id:16, title:'Треугольники и признаки равенства', short:'Треугольники', formula:'∠A + ∠B + ∠C = 180°', theory:'Треугольник задают три вершины и три стороны. Два треугольника равны, если совпадают соответствующие элементы по одному из признаков: например, две стороны и угол между ними.', tip:'На рисунке отмечай равные стороны одинаковыми штрихами, углы — одинаковыми дугами.', viz:'triangle' },
+      { id:17, title:'Параллельные прямые', short:'Параллельные прямые', formula:'a ∥ b', theory:'Параллельные прямые в одной плоскости не пересекаются. При секущей накрест лежащие углы равны, а сумма односторонних углов равна 180°.', tip:'Ищи букву Z для накрест лежащих углов и букву F для соответственных.', viz:'parallel' },
+      { id:18, title:'Многочлены и действия с ними', short:'Многочлены', formula:'(3x + 2) + (x − 5) = 4x − 3', theory:'Многочлен — сумма одночленов. Складывать можно только подобные слагаемые: у них одинаковая буквенная часть с теми же степенями.', tip:'Выделяй цветом группы подобных слагаемых, а затем работай только с коэффициентами.', viz:'polynomial' },
+      { id:19, title:'Формулы сокращённого умножения', short:'Короткие формулы', formula:'(a + b)² = a² + 2ab + b²', theory:'Формулы сокращённого умножения позволяют быстро раскрывать скобки и узнавать структуру выражения. Средний член квадрата суммы — удвоенное произведение.', tip:'Квадрат суммы — это три части, а не только квадраты двух слагаемых.', viz:'identity' },
+      { id:20, title:'Разложение многочленов на множители', short:'Разложение на множители', formula:'ab + ac = a(b + c)', theory:'Разложить на множители — значит представить сумму как произведение. Начинай с общего множителя, затем проверяй знакомые формулы, например разность квадратов.', tip:'После разложения раскрой скобки обратно: исходное выражение должно восстановиться.', viz:'factor' }
     ];
+
+    const choiceQuiz = (prompt, answer, wrong, hint, solution) => ({prompt, answer, wrong, hint, solution});
+    const formatQuizNumber = n => String(n).replace('-', '−').replace('.', ',');
+    function numberQuiz(prompt, answer, wrong, hint, solution, unit = '') {
+      const format = n => `${formatQuizNumber(n)}${unit}`;
+      return choiceQuiz(prompt, format(answer), wrong.map(format), hint, solution);
+    }
+
+    const classicQuestions = [
+      null,
+      {practice:[
+        ["Вычисли: 125 + 375 × 2",["1000","875","750","625"],1,"Сначала умножение: 375 × 2 = 750, затем 125 + 750 = 875."],
+        ["Какое число следует за 9 999?",["9 910","10 000","9 100","10 999"],1,"После 9 999 идёт 10 000."]
+      ], duel:[["Корабль прошёл 1 250 км утром и 875 км вечером. Каков весь путь?",["2 025 км","2 125 км","2 225 км","1 125 км"],1,"1 250 + 875 = 2 125 км."]]},
+      {practice:[
+        ["Какая десятичная дробь равна 1/4?",["0,4","0,25","0,14","2,5"],1,"1 ÷ 4 = 0,25."],
+        ["Сложи: 0,6 + 0,35",["0,41","0,65","0,95","1,05"],2,"Выравниваем запятые: 0,60 + 0,35 = 0,95."]
+      ], duel:[["Энергобак заполнен на 3/5. Какая это часть в десятичной записи?",["0,3","0,5","0,6","0,8"],2,"3 ÷ 5 = 0,6."]]},
+      {practice:[
+        ["Какое число больше?",["−7","−2","Они равны","Нельзя определить"],1,"−2 правее числа −7, поэтому оно больше."],
+        ["Температура была 2°, стала −3°. На сколько градусов понизилась?",["на 1°","на 3°","на 5°","на 6°"],2,"От 2 до 0 — 2°, от 0 до −3 — ещё 3°. Всего 5°."]
+      ], duel:[["Аппарат был на отметке −4 и поднялся на 7 единиц. Где он оказался?",["−11","−3","3","11"],2,"−4 + 7 = 3."]]},
+      {practice:[
+        ["Чему равен |−12|?",["−12","0","12","24"],2,"Расстояние от −12 до нуля равно 12."],
+        ["Выбери верное равенство.",["|−5| = −5","|5| = −5","|−5| = 5","|0| = 1"],2,"И 5, и −5 находятся в пяти единицах от нуля."]
+      ], duel:[["Найди |−8| + |3|.",["−5","5","11","−11"],2,"8 + 3 = 11."]]},
+      {practice:[
+        ["Вычисли: −8 + 3",["−11","−5","5","11"],1,"Модули: 8 − 3 = 5. Больший модуль у −8, знак минус."],
+        ["Вычисли: (−4) × (−6)",["−24","24","10","−10"],1,"Произведение двух отрицательных чисел положительно."]
+      ], duel:[["Энергия изменилась на −12, затем на +19. Итоговое изменение?",["−31","−7","7","31"],2,"−12 + 19 = 7."]]},
+      {practice:[
+        ["Найди 3x + 2 при x = 4.",["9","12","14","18"],2,"3 × 4 + 2 = 14."],
+        ["По формуле S = vt найди путь при v = 60, t = 3.",["20","63","180","360"],2,"S = 60 × 3 = 180."]
+      ], duel:[["Найди значение 2a² − 1 при a = 3.",["11","17","35","5"],1,"2 × 3² − 1 = 2 × 9 − 1 = 17."]]},
+      {practice:[
+        ["Реши: x + 7 = 12",["3","5","7","19"],1,"Вычитаем 7 из обеих частей: x = 5."],
+        ["Реши: 4x = 28",["6","7","8","24"],1,"Делим обе части на 4: x = 7."]
+      ], duel:[["Реши: 3x − 5 = 16",["5","6","7","8"],2,"3x = 21, значит x = 7."]]},
+      {practice:[
+        ["Одно число на 3 больше другого, их сумма 17. Меньшее число?",["7","8","10","14"],0,"x + (x + 3) = 17; 2x = 14; x = 7."],
+        ["За 3 одинаковых билета заплатили 450 ₽. Цена билета?",["100 ₽","150 ₽","300 ₽","447 ₽"],1,"3x = 450; x = 150."]
+      ], duel:[["В двух контейнерах 26 деталей, во втором на 6 больше. Сколько в первом?",["8","10","13","16"],1,"x + (x + 6) = 26; 2x = 20; x = 10."]]},
+      {practice:[
+        ["Точка A(−2; 3). В какой четверти она лежит?",["I","II","III","IV"],1,"x отрицателен, y положителен — это II четверть."],
+        ["Какая точка лежит на оси y?",["(3; 0)","(0; −4)","(2; 2)","(−1; 5)"],1,"На оси y координата x равна нулю."]
+      ], duel:[["Корабль из (1; 2) сместился на 3 вправо и 4 вниз. Новая точка?",["(4; 6)","(−2; −2)","(4; −2)","(−2; 6)"],2,"x: 1 + 3 = 4; y: 2 − 4 = −2."]]},
+      {practice:[
+        ["Для y = 2x + 1 найди y при x = 3.",["5","6","7","8"],2,"y = 2 × 3 + 1 = 7."],
+        ["Какой график у y = kx + b?",["Окружность","Парабола","Прямая","Луч"],2,"Линейная функция задаёт прямую."]
+      ], duel:[["У функции y = −3x + 4 чему равен b?",["−3","3","4","−4"],2,"Свободный член b = 4."]]},
+      {practice:[
+        ["Найди x: 3/5 = x/20.",["8","12","15","60"],1,"5x = 3 × 20 = 60; x = 12."],
+        ["Отношение 8 к 4 равно…",["1","2","4","12"],1,"8 ÷ 4 = 2."]
+      ], duel:[["2 робота собирают 12 модулей. Сколько соберут 5 при той же скорости?",["24","30","36","60"],1,"12 ÷ 2 = 6 модулей на робота; 6 × 5 = 30."]]},
+      {practice:[
+        ["Масштаб 1:100 000. Сколько км в 3 см карты?",["0,3 км","3 км","30 км","300 км"],1,"1 см соответствует 1 км, значит 3 см — 3 км."],
+        ["5 км на местности — это сколько см на карте 1:100 000?",["0,5 см","5 см","50 см","500 см"],1,"В этом масштабе 1 км = 1 см."]
+      ], duel:[["На карте 1:200 000 маршрут равен 4 см. Реальное расстояние?",["2 км","4 км","8 км","80 км"],2,"1 см = 2 км; 4 см = 8 км."]]},
+      {practice:[
+        ["Найди 20% от 150.",["20","30","50","75"],1,"150 × 0,2 = 30."],
+        ["15 из 60 — это сколько процентов?",["15%","20%","25%","40%"],2,"15 ÷ 60 × 100% = 25%."]
+      ], duel:[["Заряд вырос с 80 до 100 единиц. На сколько процентов вырос?",["20%","25%","40%","80%"],1,"Рост 20; 20 ÷ 80 × 100% = 25%."]]},
+      {practice:[
+        ["Радиус равен 5 см. Диаметр?",["2,5 см","5 см","10 см","25 см"],2,"d = 2r = 10 см."],
+        ["Какая формула задаёт длину окружности?",["πr²","2πr","a²","2a + 2b"],1,"Длина окружности L = 2πr."]
+      ], duel:[["Найди площадь круга радиуса 3, оставив π.",["3π","6π","9π","18π"],2,"S = π × 3² = 9π."]]},
+      {practice:[
+        ["Какой угол равен 90°?",["Острый","Прямой","Тупой","Развёрнутый"],1,"По определению прямой угол равен 90°."],
+        ["Угол 135° — это…",["острый","прямой","тупой","полный"],2,"135° больше 90°, но меньше 180°."]
+      ], duel:[["Два смежных угла. Один 68°. Чему равен второй?",["22°","68°","112°","292°"],2,"Сумма смежных углов 180°: 180 − 68 = 112°."]]},
+      {practice:[
+        ["Два угла треугольника 50° и 60°. Третий?",["70°","80°","90°","110°"],0,"180 − 50 − 60 = 70°."],
+        ["Сколько сторон у треугольника?",["2","3","4","6"],1,"У треугольника три стороны."]
+      ], duel:[["Равны две стороны и угол между ними. Какой это признак?",["Первый","Второй","Третий","Не признак"],0,"Первый признак: по двум сторонам и углу между ними."]]},
+      {practice:[
+        ["Если накрест лежащие углы равны, то прямые…",["перпендикулярны","параллельны","совпадают","образуют круг"],1,"Это один из признаков параллельности прямых."],
+        ["Один из односторонних углов 110°. Второй?",["70°","80°","110°","250°"],0,"Их сумма 180°: 180 − 110 = 70°."]
+      ], duel:[["При параллельных прямых соответственный угол к 64° равен…",["26°","64°","116°","296°"],1,"Соответственные углы при параллельных прямых равны."]]},
+      {practice:[
+        ["Упрости: 3x + 2x − 4.",["5x − 4","5x + 4","6x − 4","x − 4"],0,"3x и 2x подобны: 3x + 2x = 5x."],
+        ["Раскрой: 2(x + 3).",["2x + 3","2x + 5","2x + 6","x + 6"],2,"Умножаем каждое слагаемое на 2."]
+      ], duel:[["Упрости: 4a − 3 + 2a + 7.",["6a + 4","6a − 10","8a + 4","2a + 4"],0,"4a + 2a = 6a; −3 + 7 = 4."]]},
+      {practice:[
+        ["Раскрой: (x + 3)².",["x² + 9","x² + 3x + 9","x² + 6x + 9","2x + 9"],2,"x² + 2·x·3 + 3² = x² + 6x + 9."],
+        ["Чему равно (a − b)(a + b)?",["a² + b²","a² − b²","a² − 2ab + b²","a − b²"],1,"Это разность квадратов."]
+      ], duel:[["Раскрой: (2x − 1)².",["4x² − 1","4x² − 4x + 1","2x² − 4x + 1","4x² + 4x + 1"],1,"(2x)² − 2·2x·1 + 1² = 4x² − 4x + 1."]]},
+      {practice:[
+        ["Разложи: 3x + 6.",["3(x + 2)","6(x + 1)","3(x + 6)","x(3 + 6)"],0,"Общий множитель 3: 3x + 6 = 3(x + 2)."],
+        ["Разложи: x² − 9.",["(x − 9)(x + 1)","(x − 3)²","(x − 3)(x + 3)","x(x − 9)"],2,"x² − 3² = (x − 3)(x + 3)."]
+      ], duel:[["Разложи: 5a² − 10a.",["5a(a − 2)","5(a² − 2)","a(5a − 10a)","10a(a − 1)"],0,"Общий множитель 5a: 5a(a − 2)."]]},
+    ];
+
+    const quizSkills = {
+      1: [
+        n => numberQuiz(`Вычисли: ${32+n} + ${4*n}.`, 32+5*n, [32+3*n, 32+4*n, 32+6*n], 'Прибавь второе слагаемое к первому.', `${32+n} + ${4*n} = ${32+5*n}.`),
+        n => numberQuiz(`Вычисли: ${9*n+17} − ${4*n+5}.`, 5*n+12, [5*n+11, 5*n+13, 5*n+22], 'При вычитании можно сначала вычесть десятки, затем единицы.', `${9*n+17} − ${4*n+5} = ${5*n+12}.`),
+        n => numberQuiz(`Вычисли: ${12+2*n} · 4.`, 48+8*n, [36+6*n, 60+10*n, 48+8*n+4], 'Умножить на 4 значит взять число четыре раза.', `${12+2*n} · 4 = ${48+8*n}.`),
+        n => numberQuiz(`${6*n+24} деталей разложили поровну в 6 коробок. Сколько деталей в коробке?`, n+4, [n+2,n+5,n+6], 'Чтобы найти размер одной группы, раздели всего деталей на число коробок.', `${6*n+24} : 6 = ${n+4}.`),
+        n => numberQuiz(`Вычисли: ${n+3} + 4 · 6.`, n+27, [6*(n+7), n+13, n+23], 'Умножение выполняется раньше сложения.', `Сначала 4 · 6 = 24, затем ${n+3} + 24 = ${n+27}.`),
+      ],
+      2: [
+        n => choiceQuiz(`Как записать дробь ${3*n}/100 десятичной дробью?`, formatQuizNumber(3*n/100), [3*n/10,3*n/1000,3*n].map(formatQuizNumber), 'Знаменатель 100 задаёт сотые доли.', `${3*n}/100 = ${formatQuizNumber(3*n/100)}.`),
+        n => choiceQuiz(`Какое число больше: ${n}/20 или ${n}/25?`, `${n}/20`, [`${n}/25`,'Дроби равны','По этим данным нельзя сравнить'], 'При одинаковых числителях сравни размеры долей.', `Двадцатая доля больше двадцать пятой, поэтому ${n}/20 > ${n}/25.`),
+        n => choiceQuiz(`Сложи: ${n}/25 + 3/25. Ответ запиши со знаменателем 25.`, `${n+3}/25`, [`${n+3}/50`,`${n+2}/25`,`${n+4}/25`], 'При одинаковых знаменателях складываются только числители.', `(${n} + 3)/25 = ${n+3}/25.`),
+        n => numberQuiz(`Вычисли: ${n},4 + 0,35.`, n+0.75, [n+0.39,n+0.44,n+0.79], 'Запиши десятые под десятыми, а сотые под сотыми.', `${n},40 + 0,35 = ${n},75.`),
+        n => numberQuiz(`Найди 3/4 от числа ${4*(n+2)}.`, 3*(n+2), [n+2,2*(n+2),4*(n+2)], 'Найди одну четверть, затем возьми три таких части.', `${4*(n+2)} : 4 · 3 = ${3*(n+2)}.`),
+      ],
+      3: [
+        n => numberQuiz(`Какое число больше: −${n+6} или −${n+2}?`, -n-2, [-n-6,n+2,n+6], 'Из двух отрицательных чисел больше то, которое правее.', `−${n+2} ближе к нулю и находится правее −${n+6}.`),
+        n => numberQuiz(`Какое число противоположно числу ${n+9}?`, -n-9, [n+9,-n-8,0], 'Противоположные числа лежат по разные стороны от нуля на одинаковом расстоянии.', `Противоположное числу ${n+9} — число −${n+9}.`),
+        n => numberQuiz(`Точка стоит на отметке −${n+3}. Какова её координата после ${n+5} шагов вправо?`, 2, [-2,-2*n-8,2*n+8], 'Движение вправо увеличивает координату.', `−${n+3} + ${n+5} = 2.`),
+        n => numberQuiz(`Утром было ${n+1} °C, вечером стало −${n+3} °C. На сколько градусов похолодало?`, 2*n+4, [2,2*n+2,2*n+6], 'Посчитай шаги от утренней отметки до нуля и от нуля до вечерней.', `${n+1} + ${n+3} = ${2*n+4}°.`),
+        n => choiceQuiz(`Расположи −${n}, 0, ${n+4} по возрастанию.`, `−${n}; 0; ${n+4}`, [`0; −${n}; ${n+4}`,`${n+4}; 0; −${n}`,`−${n}; ${n+4}; 0`], 'Читай точки на прямой слева направо.', 'Отрицательное число меньше нуля, а нуль меньше положительного.'),
+      ],
+      4: [
+        n => numberQuiz(`Найди |−${n+7}|.`, n+7, [-n-7,0,n+6], 'Модуль — расстояние до нуля, а расстояние неотрицательно.', `От −${n+7} до 0 ровно ${n+7} единиц.`),
+        n => numberQuiz(`Найди |${n+4}|.`, n+4, [-n-4,0,n+5], 'Модуль положительного числа равен самому числу.', `|${n+4}| = ${n+4}.`),
+        n => numberQuiz(`Точка лежит левее нуля, в ${n+2} ед. от него. Чему равен модуль её координаты?`, n+2, [-n-2,0,2*n+4], 'Направление нужно для знака координаты, но не для расстояния.', `Координата −${n+2}, её модуль ${n+2}.`),
+        n => numberQuiz(`Какое отрицательное число имеет модуль ${n+10}?`, -n-10, [n+10,-n-9,0], 'Подставь расстояние и выбери точку слева от нуля.', `|−${n+10}| = ${n+10}, и число −${n+10} отрицательно.`),
+        n => numberQuiz(`Вычисли: |−${n+5}| + |${n+1}|.`, 2*n+6, [4,-4,-2*n-6], 'Сначала найди каждый из двух модулей отдельно.', `Модули равны ${n+5} и ${n+1}. Их сумма равна ${2*n+6}.`),
+      ],
+      5: [
+        n => numberQuiz(`Вычисли: −${n+8} + ${n}.`, -8, [8,-2*n-8,2*n+8], 'Вычти меньший модуль из большего и оставь знак большего по модулю числа.', `Разность модулей (${n+8} − ${n}) равна 8, знак результата отрицательный.`),
+        n => numberQuiz(`Вычисли: ${n+2} − (−${n+5}).`, 2*n+7, [-3,3,-2*n-7], 'Вычесть отрицательное число значит прибавить его противоположное.', `${n+2} + ${n+5} = ${2*n+7}.`),
+        n => numberQuiz(`Вычисли: (−${n}) · (−4).`, 4*n, [-4*n,3*n,5*n], 'У произведения двух отрицательных множителей знак плюс.', `${n} · 4 = ${4*n}.`),
+        n => numberQuiz(`Вычисли: (−${5*n}) : 5.`, -n, [n,-n-1,-n+1], 'Если знаки различаются, частное отрицательно.', `Модуль частного равен ${5*n} : 5 = ${n}, поэтому ответ −${n}.`),
+        n => choiceQuiz(`Вычисли: −${n}/25 + 1/25. Ответ запиши со знаменателем 25.`, `−${n-1}/25`, [`${n-1}/25`,`−${n+1}/25`,`−${n}/25`], 'Сложи числители вместе со знаками.', `(−${n} + 1)/25 = −${n-1}/25.`),
+      ],
+      6: [
+        n => numberQuiz(`Найди значение 3x + 2 при x = ${n}.`, 3*n+2, [3*n,3*(n+2),n+5], 'Вместо x подставь заданное число и сначала умножь.', `3 · ${n} + 2 = ${3*n+2}.`),
+        n => numberQuiz(`Чему равно 2a − 3 при a = −${n}?`, -2*n-3, [2*n-3,-2*n+3,2*n+3], 'Подставляй отрицательное число вместе со знаком.', `2 · (−${n}) − 3 = −${2*n+3}.`),
+        n => numberQuiz(`Путь S = vt. Какой путь пройден за ${n} ч со скоростью 12 км/ч?`, 12*n, [12+n,12*(n-1),12*(n+1)], 'Подставь данные в формулу пути.', `S = 12 · ${n} = ${12*n} км.`, ' км'),
+        n => numberQuiz(`Найди значение b² + 1 при b = ${n+2}.`, (n+2)**2+1, [(n+2)**2,(n+2)**2-1,(n+3)**2], 'Квадрат числа — это произведение числа на себя.', `${n+2}² + 1 = ${(n+2)**2+1}.`),
+        n => choiceQuiz(`Какая формула выражает стоимость ${n} одинаковых билетов по p кредитов за каждый?`, `${n}p`, [`p + ${n}`,`p − ${n}`,`p : ${n}`], 'Одинаковую цену нужно взять столько раз, сколько билетов покупают.', `${n} билетов по цене p стоят ${n}p кредитов.`),
+      ],
+      7: [
+        n => numberQuiz(`Реши: x + ${n+3} = ${2*n+5}.`, n+2, [n+1,n+3,3*n+8], 'Вычти одно и то же число из обеих частей.', `x = ${2*n+5} − ${n+3} = ${n+2}.`),
+        n => numberQuiz(`Реши: x − ${n+4} = ${n}.`, 2*n+4, [-4,n+4,2*n+3], 'Прибавь вычитаемое к обеим частям уравнения.', `x = ${n} + ${n+4} = ${2*n+4}.`),
+        n => numberQuiz(`Реши: 4x = ${4*(n+2)}.`, n+2, [n+1,n+3,4*(n+1)], 'Раздели обе части на коэффициент при x.', `x = ${4*(n+2)} : 4 = ${n+2}.`),
+        n => numberQuiz(`Реши: 3x + 2 = ${3*n+2}.`, n, [n+1,n+2,3*n], 'Сначала убери свободное слагаемое, затем раздели на 3.', `3x = ${3*n}, следовательно x = ${n}.`),
+        n => choiceQuiz(`Подходит ли x = ${n} для уравнения 2x − 1 = ${2*n+(n%2 ? 1 : -1)}?`, n%2 ? 'Нет, левая часть меньше правой' : 'Да, обе части равны', [n%2 ? 'Да, обе части равны' : 'Нет, левая часть меньше правой','Нет, левая часть больше правой','Проверить подстановкой нельзя'], 'Подставь x и сравни числовые значения левой и правой частей.', `Левая часть равна ${2*n-1}, правая равна ${2*n+(n%2 ? 1 : -1)}.`),
+      ],
+      8: [
+        n => numberQuiz(`За 3 одинаковых билета заплатили ${30*(n+2)} кредитов. Сколько стоит один билет?`, 10*(n+2), [10*(n+1),10*(n+3),30*(n+2)], 'Если цена одного билета x, то цена трёх равна 3x.', `3x = ${30*(n+2)}, поэтому x = ${10*(n+2)}.`),
+        n => numberQuiz(`Сумма двух чисел равна ${2*n+5}. Одно на 5 больше другого. Найди меньшее число.`, n, [n+1,n+5,2*n+7], 'Вырази большее через меньшее: x + 5.', `x + (x + 5) = ${2*n+5}; 2x = ${2*n}; x = ${n}.`),
+        n => numberQuiz(`В двух контейнерах ${3*n+9} деталей. Во втором вдвое больше, чем в первом. Сколько деталей во втором?`, 2*(n+3), [n+3,n+4,3*(n+3)], 'Если в первом x, то во втором 2x, а вместе 3x.', `x = ${3*n+9} : 3 = ${n+3}. Во втором 2x = ${2*(n+3)}.`),
+        n => numberQuiz(`В отсек добавили ${n+4} деталей. После этого в нём стало ${2*n+9} деталей. Сколько было сначала?`, n+5, [n+4,n+6,3*n+13], 'Первоначальный запас вместе с добавленными деталями даёт итоговый запас.', `x + ${n+4} = ${2*n+9}, откуда x = ${n+5}.`),
+        n => choiceQuiz(`В первом боксе x модулей, во втором на ${n} больше. Общее число модулей равно ${5*n+2}. Какое уравнение верно?`, `x + (x + ${n}) = ${5*n+2}`, [`x + ${n} = ${5*n+2}`,`x + (x − ${n}) = ${5*n+2}`,`x + ${n}x = ${5*n+2}`], 'Сначала вырази число модулей во втором боксе через x.', `Во втором боксе x + ${n} модулей, поэтому складываем x и x + ${n}.`),
+      ],
+      9: [
+        n => {
+          const quadrant = n%4;
+          const x = [n,-n,-n,n][quadrant], y = [n+1,n+1,-n-1,-n-1][quadrant];
+          const choices = ['I','II','III','IV'];
+          return choiceQuiz(`В какой четверти лежит точка A(${formatQuizNumber(x)}; ${formatQuizNumber(y)})?`, choices[quadrant], choices.filter((_,i) => i !== quadrant), 'Сопоставь знаки x и y с положением точки.', `При этих знаках x и y точка лежит в ${choices[quadrant]} четверти.`);
+        },
+        n => choiceQuiz(`Какая из точек лежит на оси ${n%2 ? 'y' : 'x'}?`, n%2 ? `(0; −${n})` : `(−${n}; 0)`, [n%2 ? `(−${n}; 0)` : `(0; −${n})`,`(${n}; ${n})`,`(${n}; −${n})`], 'На оси одна из координат равна нулю. Какая именно?', `На оси ${n%2 ? 'y абсцисса' : 'x ордината'} равна нулю.`),
+        n => choiceQuiz(`Точка A(−${n}; ${n+2}) сдвинулась на 3 вправо. Какие у неё координаты?`, `(${formatQuizNumber(3-n)}; ${n+2})`, [`(−${n+3}; ${n+2})`,`(−${n}; ${n+5})`,`(${n+3}; ${n+2})`], 'Горизонтальный сдвиг меняет только x.', `x = −${n} + 3, координата y не меняется.`),
+        n => numberQuiz(`Какова ордината точки B(${n}; −${n+4})?`, -n-4, [n,n+4,-n], 'Ордината — вторая координата.', `Вторая координата равна −${n+4}.`),
+        n => numberQuiz(`Какова длина отрезка между точками (−${n}; 2) и (${n+4}; 2)?`, 2*n+4, [4,n+4,2*n+5], 'Одинаковая ордината означает, что отрезок горизонтальный. Сравни x.', `${n+4} − (−${n}) = ${2*n+4}.`),
+      ],
+      10: [
+        n => numberQuiz(`Вычисли y = 2x + 1 при x = ${n}.`, 2*n+1, [2*n,2*(n+1),n+1], 'Подставь x, выполни умножение, затем прибавь 1.', `y = 2 · ${n} + 1 = ${2*n+1}.`),
+        n => numberQuiz(`Для y = −${n}x + ${n+3} найди коэффициент наклона k.`, -n, [n,n+3,-n-3], 'Наклон задаёт множитель перед x, включая его знак.', `Перед x стоит −${n}, значит k = −${n}.`),
+        n => choiceQuiz(`Где прямая y = 3x − ${n} пересекает ось y?`, `(0; −${n})`, [`(−${n}; 0)`,`(0; ${n})`,`(3; −${n})`], 'На оси y первая координата равна нулю.', `y(0) = −${n}, значит точка (0; −${n}).`),
+        n => choiceQuiz(`Что является графиком функции y = ${n}x + 4?`, 'Прямая', ['Парабола','Окружность','Одна точка'], 'В выражении x только в первой степени.', 'График линейной функции — прямая.'),
+        n => numberQuiz(`При каком x на прямой y = x − ${n+2} значение y равно нулю?`, n+2, [-n-2,n,n+3], 'Подставь y = 0 в формулу и реши простое уравнение.', `0 = x − ${n+2}, поэтому x = ${n+2}.`),
+      ],
+      11: [
+        n => choiceQuiz(`Сократи отношение ${3*n} : ${5*n}.`, '3 : 5', ['5 : 3','5 : 8','3 : 8'], 'Раздели оба числа на одинаковый общий делитель.', `Разделим оба члена на ${n}: получим 3 : 5.`),
+        n => numberQuiz(`Найди x в пропорции 3/5 = x/${5*n}.`, 3*n, [2*n,4*n,5*n], 'Во сколько раз увеличен знаменатель второй дроби?', `Знаменатель увеличили в ${n} раз, значит x = 3 · ${n} = ${3*n}.`),
+        n => numberQuiz(`За 2 одинаковых набора заплатили ${2*n+10} кредитов. Сколько стоят 5 таких наборов?`, 5*(n+5), [n+5,2*(n+5),4*(n+5)], 'Сначала найди цену одного набора.', `Один набор стоит ${n+5}, а пять — ${5*(n+5)}.`),
+        n => numberQuiz(`Разделили ${7*n} деталей в отношении 2 : 5. Сколько деталей в меньшей части?`, 2*n, [n,3*n,5*n], 'Две части вместе составляют семь долей.', `Одна доля равна ${7*n} : 7 = ${n}. Меньшая часть — ${2*n}.`),
+        n => choiceQuiz(`Какое отношение равно ${4*n} : ${3*n}?`, '8 : 6', ['6 : 8','4 : 5','8 : 3'], 'Сократи оба отношения и сравни результаты.', `Оба отношения сокращаются до 4 : 3.`),
+      ],
+      12: [
+        n => numberQuiz(`На карте масштаба 1 : 200 000 отрезок равен ${n} см. Каково расстояние на местности?`, 2*n, [n,3*n,n/2], 'В таком масштабе 1 см соответствует 2 км.', `${n} · 2 = ${2*n} км.`, ' км'),
+        n => numberQuiz(`Сколько сантиметров займёт путь в ${3*n} км на карте 1 : 300 000?`, n, [2*n,3*n,n/2], 'Найди, сколько километров соответствует одному сантиметру карты.', `${3*n} : 3 = ${n} см.`, ' см'),
+        n => choiceQuiz(`На плане 1 см соответствует ${n} км на местности. Укажи масштаб.`, `1 : ${100000*n}`, [`1 : ${10000*n}`,`1 : ${1000*n}`,`1 : ${1000000*n}`], 'Переведи километры в сантиметры: в километре 100 000 см.', `${n} км — это ${100000*n} см, значит масштаб 1 : ${100000*n}.`),
+        n => numberQuiz(`На плане масштаба 1 : 500 отрезок равен ${n} см. Какова его длина на местности в метрах?`, 5*n, [n,500*n,n/5], '500 см — это 5 м.', `Каждому сантиметру соответствует 5 м. Длина на местности ${5*n} м.`, ' м'),
+        n => choiceQuiz(`На двух картах изображён маршрут длиной ${n+5} км. На какой карте он будет длиннее?`, '1 : 100 000', ['1 : 300 000','1 : 500 000','На всех одинаково'], 'Чем меньше знаменатель масштаба, тем меньше уменьшено изображение.', 'У масштаба 1 : 100 000 наименьший знаменатель. На этой карте отрезок получится длиннее.'),
+      ],
+      13: [
+        n => numberQuiz(`Найди 25% от ${20*n}.`, 5*n, [4*n,10*n,15*n], '25% — это четверть числа.', `${20*n} : 4 = ${5*n}.`),
+        n => numberQuiz(`В коробке ${5*n} деталей, из них ${n} синих. Какой процент деталей синие?`, 20, [5,25,80], 'Раздели количество синих на общее, затем умножь на 100%.', `Синие составляют 1/5 от общего числа, то есть 20%.`, '%'),
+        n => numberQuiz(`Цена ${20*n} кредитов. Сколько стоит товар после скидки 10%?`, 18*n, [2*n,19*n,22*n], 'После скидки остаётся 90% от исходной цены.', `Скидка равна ${2*n}; новая цена ${20*n} − ${2*n} = ${18*n}.`),
+        n => numberQuiz(`Известно, что 50% числа равны ${6*n}. Найди всё число.`, 12*n, [3*n,6*n,18*n], '50% — половина числа.', `Всё число равно ${6*n} · 2 = ${12*n}.`),
+        n => numberQuiz(`Запиши ${4*n}% десятичной дробью.`, 4*n/100, [4*n/1000,4*n/10,4*n], 'Процент — это сотая доля.', `${4*n}% = ${4*n}/100 = ${formatQuizNumber(4*n/100)}.`),
+      ],
+      14: [
+        n => numberQuiz(`Радиус окружности равен ${n} см. Найди диаметр.`, 2*n, [n,n/2,3*n], 'Диаметр состоит из двух радиусов.', `d = 2 · ${n} = ${2*n} см.`, ' см'),
+        n => numberQuiz(`Диаметр круга равен ${2*n+4} см. Чему равен радиус?`, n+2, [n+1,2*n+4,4*n+8], 'Радиус равен половине диаметра.', `r = ${2*n+4} : 2 = ${n+2} см.`, ' см'),
+        n => numberQuiz(`Радиус ${n+3} см. Найди длину окружности, оставив π в ответе.`, 2*n+6, [n+3,3*n+9,4*n+12], 'Используй формулу длины L = 2πr.', `L = 2 · π · ${n+3} = ${2*n+6}π см.`, 'π см'),
+        n => numberQuiz(`Найди площадь круга радиуса ${n+4} см. Оставь π в ответе.`, (n+4)**2, [n+4,2*n+8,(n+5)**2], 'Используй формулу площади S = πr².', `S = π · ${n+4}² = ${(n+4)**2}π см².`, 'π см²'),
+        n => choiceQuiz(`Радиус круга ${n+2} см. Точка удалена от центра на ${n+1} см. Где она находится?`, 'Внутри круга', ['На окружности','Вне круга','Точно в центре'], 'Сравни расстояние до центра с радиусом.', 'Расстояние положительно и меньше радиуса, поэтому точка лежит внутри круга, но не в его центре.'),
+      ],
+      15: [
+        n => choiceQuiz(`Какой это угол: ${20+8*n}°?`, 20+8*n < 90 ? 'Острый' : 'Тупой', [20+8*n < 90 ? 'Тупой' : 'Острый','Прямой','Развёрнутый'], 'Сравни данный угол с 90° и 180°.', `${20+8*n}° ${20+8*n < 90 ? 'меньше 90°, поэтому угол острый' : 'больше 90°, но меньше 180°, поэтому угол тупой'}.`),
+        n => numberQuiz(`Один из смежных углов равен ${n+55}°. Найди другой.`, 125-n, [n+55,35-n,180-n], 'Сумма смежных углов равна 180°.', `180° − ${n+55}° = ${125-n}°.`, '°'),
+        n => numberQuiz(`При пересечении прямых один угол равен ${n+37}°. Чему равен вертикальный к нему?`, n+37, [143-n,n+36,n+38], 'Вертикальные углы равны.', `Искомый угол равен ${n+37}°.`, '°'),
+        n => numberQuiz(`Биссектриса делит угол ${4*n+24}° на два равных угла. Найди один из них.`, 2*n+12, [n+6,2*n+13,4*n+24], 'Биссектриса делит угол пополам.', `${4*n+24}° : 2 = ${2*n+12}°.`, '°'),
+        n => numberQuiz(`Два угла вместе составляют 90°. Первый равен ${n+22}°. Найди второй.`, 68-n, [n+22,90-n,158-n], 'Из прямого угла вычти первый угол.', `90° − ${n+22}° = ${68-n}°.`, '°'),
+      ],
+      16: [
+        n => numberQuiz(`Два угла треугольника равны ${n+35}° и 65°. Чему равен третий?`, 80-n, [n+35,n+100,100-n], 'Сумма углов треугольника равна 180°.', `180° − ${n+35}° − 65° = ${80-n}°.`, '°'),
+        n => numberQuiz(`У треугольника стороны ${n+2}, ${n+3} и ${n+4} см. Найди периметр.`, 3*n+9, [2*n+5,3*n+8,3*n+10], 'Периметр — сумма длин всех сторон.', `${n+2} + ${n+3} + ${n+4} = ${3*n+9} см.`, ' см'),
+        n => choiceQuiz(`У двух треугольников равны стороны длиной ${n+2} и ${n+5} см и углы между ними. Какой признак равенства применим?`, 'По двум сторонам и углу между ними', ['По трём сторонам','По стороне и двум прилежащим углам','Данных для равенства недостаточно'], 'Определи, какие элементы совпадают и где находится известный угол.', 'Известны пары равных сторон и равные углы, заключённые между ними. Это первый признак.'),
+        n => choiceQuiz(`У двух треугольников равны стороны длиной ${n+3} см и оба прилежащих к ним угла. Какой признак равенства применим?`, 'По стороне и двум прилежащим углам', ['По трём сторонам','По двум сторонам и углу между ними','Данных для равенства недостаточно'], 'Здесь известна одна сторона и два угла при её концах.', 'Это признак равенства по стороне и двум прилежащим к ней углам.'),
+        n => choiceQuiz(`У обоих треугольников стороны ${n+4}, ${n+5} и ${n+6} см. Почему они равны?`, 'По трём сторонам', ['По двум сторонам и углу между ними','По стороне и двум прилежащим углам','Совпадает только периметр'], 'Сравни не только периметры, а стороны по отдельности.', 'Каждая из трёх сторон имеет равную ей сторону второго треугольника.'),
+      ],
+      17: [
+        n => numberQuiz(`При параллельных прямых один накрест лежащий угол равен ${n+38}°. Найди второй.`, n+38, [142-n,n+37,n+40], 'Накрест лежащие углы при параллельных прямых равны.', `Оба накрест лежащих угла по ${n+38}°.`, '°'),
+        n => numberQuiz(`При параллельных прямых один из соответственных углов равен ${n+105}°. Найди другой.`, n+105, [75-n,n+104,n+107], 'Соответственные углы при параллельных прямых равны.', `Второй соответственный угол тоже равен ${n+105}°.`, '°'),
+        n => numberQuiz(`Один внутренний односторонний угол при параллельных прямых равен ${n+41}°. Чему равен второй?`, 139-n, [n+41,39-n,140-n], 'Сумма этих углов равна 180°.', `180° − ${n+41}° = ${139-n}°.`, '°'),
+        n => choiceQuiz(`Накрест лежащие углы равны ${n+59}° каждый. Что верно о двух прямых?`, 'Они параллельны', ['Они перпендикулярны','Они обязательно пересекаются','Нельзя сделать вывод'], 'Равенство накрест лежащих углов — признак параллельности.', 'Если накрест лежащие углы равны, прямые параллельны.'),
+        n => choiceQuiz(`Односторонние углы равны ${n+53}° и ${127-n}°. Можно ли сделать вывод, что прямые параллельны?`, 'Да, их сумма равна 180°', ['Нет, углы должны быть равны','Нет, их сумма должна равняться 90°','По односторонним углам судить нельзя'], 'Сложи данные углы и проверь признак параллельности.', `${n+53}° + ${127-n}° = 180°, поэтому прямые параллельны.`),
+      ],
+      18: [
+        n => choiceQuiz(`Приведи подобные: ${n}x + 3x − 2.`, `${n+3}x − 2`, [`${n+1}x`,`${n+3}x + 2`,`${3*n}x − 2`], 'Сложи коэффициенты при x, а число −2 оставь отдельно.', `${n}x + 3x = ${n+3}x. Свободный член остаётся −2.`),
+        n => choiceQuiz(`Раскрой скобки: ${n}(x + 4).`, `${n}x + ${4*n}`, [`${n}x + 4`,`${n}x − ${4*n}`,`x + ${4*n}`], 'Умножь на число перед скобками оба слагаемых.', `${n} · x + ${n} · 4 = ${n}x + ${4*n}.`),
+        n => choiceQuiz(`Упрости: (${n}x + 5) − (x + 2).`, `${n-1}x + 3`, [`${n+1}x + 3`,`${n-1}x + 7`,`${n}x + 3`], 'Минус перед скобкой меняет знак каждого слагаемого внутри неё.', `${n}x + 5 − x − 2 = ${n-1}x + 3.`),
+        n => choiceQuiz(`Упрости одночлен: ${n}x · 2x.`, `${2*n}x²`, [`${2*n}x`,`${2*n+1}x²`,`${2*n}x³`], 'Умножь коэффициенты и отдельно переменные.', `${n} · 2 = ${2*n} и x · x = x².`),
+        n => choiceQuiz(`Какой одночлен подобен ${n}a²?`, '−3a²', ['−3a','−3a³','−3b²'], 'Буква и её степень должны совпадать. Коэффициенты могут отличаться.', 'У −3a² та же буквенная часть a².'),
+      ],
+      19: [
+        n => choiceQuiz(`Раскрой квадрат суммы: (x + ${n})².`, `x² + ${2*n}x + ${n*n}`, [`x² + ${n*n}`,`x² + ${n}x + ${n*n}`,`x² − ${2*n}x + ${n*n}`], 'Средний член — удвоенное произведение.', `(x + ${n})² = x² + 2 · x · ${n} + ${n*n}.`),
+        n => choiceQuiz(`Раскрой квадрат разности: (a − ${n})².`, `a² − ${2*n}a + ${n*n}`, [`a² − ${n*n}`,`a² − ${n}a + ${n*n}`,`a² + ${2*n}a + ${n*n}`], 'В квадрате разности знак минус стоит у среднего слагаемого.', `(a − ${n})² = a² − 2 · a · ${n} + ${n*n}.`),
+        n => choiceQuiz(`Упрости: (x − ${n})(x + ${n}).`, `x² − ${n*n}`, [`x² + ${n*n}`,`x² − ${n}`,`x² − ${2*n}x + ${n*n}`], 'У этих двучленов одинаковые слагаемые, но разные знаки между ними.', 'Произведение суммы и разности равно разности квадратов.'),
+        n => numberQuiz(`Чему равен коэффициент при x в (x + ${n+2})²?`, 2*n+4, [n+2,2*n+3,2*n+5], 'Член с x появляется из двух одинаковых произведений.', `Средний член 2 · x · ${n+2} = ${2*n+4}x.`),
+        n => numberQuiz(`Вычисли ${30+n}² − ${30-n}² по формуле разности квадратов.`, 120*n, [60*n,4*n,120*n+60], 'Умножь разность оснований квадратов на их сумму.', `Разность равна ${2*n}, сумма равна 60. Произведение ${120*n}.`),
+      ],
+      20: [
+        n => choiceQuiz(`Разложи ${n}x + ${3*n} на множители.`, `${n}(x + 3)`, [`${n}(x + ${3*n})`,`${n}(x − 3)`,`3(${n}x + ${n})`], 'Вынеси общий числовой множитель.', `Оба слагаемых делятся на ${n}. Внутри скобок остаётся x + 3.`),
+        n => choiceQuiz(`Разложи x² − ${n*n} на множители.`, `(x − ${n})(x + ${n})`, [`(x − ${n})²`,`(x + ${n})²`,`x(x − ${n})`], 'Второе слагаемое — квадрат числа. Примени разность квадратов.', `x² − ${n*n} = x² − ${n}² = (x − ${n})(x + ${n}).`),
+        n => choiceQuiz(`Вынеси общий множитель в ${n}a² − ${2*n}a.`, `${n}a(a − 2)`, [`${n}a(a + 2)`,`${n}a(a − ${2*n})`,`${n}(a − 2)`], 'Оба слагаемых содержат число перед a² и букву a.', `Делим оба слагаемых на ${n}a: получаем a − 2.`),
+        n => choiceQuiz(`Разложи x² + ${2*n}x + ${n*n} как квадрат двучлена.`, `(x + ${n})²`, [`(x − ${n})²`,`(x + ${2*n})²`,`(x − ${n})(x + ${n})`], 'Сопоставь крайние слагаемые и средний член с формулой квадрата суммы.', `Это x² + 2 · x · ${n} + ${n}², то есть (x + ${n})².`),
+        n => choiceQuiz(`Вынеси общий двучлен: x(x − ${n}) + 2(x − ${n}).`, `(x − ${n})(x + 2)`, [`(x + ${n})(x + 2)`,`(x − ${n})(x − 2)`,`(x − ${n})²`], 'Одинаковая скобка стоит в обоих слагаемых.', `Общий множитель x − ${n}, в другой скобке остаётся x + 2.`),
+      ],
+    };
+
+    function hardQuestions(id, n) {
+      const task = (prompt, answer, hint, solution) => ({
+        prompt, fields: Array.isArray(answer) ? answer : [['Ответ', answer]], hint, solution
+      });
+      switch (id) {
+        case 1: return [
+          task(`Вычисли: (${120*n} − ${6*n} · 3) : 6 + 4 · (${3*n} + 2).`, 29*n+8, 'Сначала вычисли обе скобки.', `Первая часть равна ${17*n}, вторая ${12*n+8}. Сумма ${29*n+8}.`),
+          task(`Доставили 18 ящиков по ${24+n} деталей и 12 ящиков по 32. Отложили 96 деталей, остаток поровну разложили в 6 контейнеров. Сколько деталей в каждом?`, 120+3*n, 'Сложи обе партии и вычти запас до деления.', `Всего ${816+18*n}; после вычитания осталось ${720+18*n}. Делим на 6: ${120+3*n}.`),
+          task(`Взяли 3 партии по ${160+12*n} деталей и отправили 7 комплектов по ${24+3*n}. Из остатка собирают наборы по 24. Найди количество наборов и остаток деталей.`, [['Полных наборов',Math.floor((312+15*n)/24)],['Остаток',(312+15*n)%24]], 'Найди оставшееся число деталей и раздели его с остатком.', `Осталось ${312+15*n} деталей: ${Math.floor((312+15*n)/24)} полных наборов и ${((312+15*n)%24)} деталей.`),
+          task(`Вычисли: 4 · ((${1260+90*n} − 18 · 35) : 9 + 16).`, 344+40*n, 'Внутри скобок деление выполняется раньше прибавления 16.', `После вычитания и деления получаем ${70+10*n}. Умножаем сумму с 16 на 4: ${344+40*n}.`),
+        ];
+        case 2: return [
+          task(`Вычисли (${n}/12 + 0,25) : (1/2 − 1/3). Ответ дай точно.`, `${n+3}/2`, 'Запиши 0,25 как обыкновенную дробь и приведи дроби к общим знаменателям.', `Скобки дают ${n+3}/12 и 1/6. При делении получается ${n+3}/2.`),
+          task(`Бак на ${80*n} л заполнен на 5/8. Израсходовали 2/5 имевшегося топлива, затем долили ${5*n} л. Какая доля полного бака занята?`, '7/16', 'Дробь 2/5 относится к запасу, а не ко всей ёмкости.', `Было ${50*n} л, после расхода и долива стало ${35*n} л. От ${80*n} л это 7/16.`),
+          task(`Из резервуара, заполненного на 5/6, убрали четверть содержимого, а затем добавили 1/6 полной ёмкости. Теперь внутри ${19*(n+8)} л. Найди полную ёмкость в литрах.`, 24*(n+8), 'Сначала вырази итоговый объём в долях от ёмкости.', `Остаток после расхода — 5/8 ёмкости. После долива это 19/24, поэтому полная ёмкость ${24*(n+8)} л.`),
+          task(`Дрон прошёл 0,35 маршрута, затем 2/5 оставшегося пути. До финиша осталось ${39*n} км. Найди всю длину маршрута в километрах.`, 100*n, 'После второго отрезка осталось 3/5 от пути, оставшегося после первого.', `Осталось 0,65 · 3/5 = 0,39 пути. ${39*n} : 0,39 = ${100*n} км.`),
+        ];
+        case 3: return [
+          task(`Маяк начал на отметке −${4*n}. Он сместился на ${7*n} вправо, на ${5*n} влево и на ${n+3} вправо. Где он оказался?`, 3-n, 'Назначь каждому движению знак по направлению.', `−${4*n} + ${7*n} − ${5*n} + ${n+3} = ${3-n}.`),
+          task(`Температура начиналась с −${3*n} °C, выросла на ${5*n}°, упала на ${7*n}°, затем выросла на ${n}°. Найди минимум и конечную температуру.`, [['Минимум, °C',-5*n],['Конечная температура, °C',-4*n]], 'Запиши все четыре показания.', `Показания: −${3*n}, ${2*n}, −${5*n} и −${4*n}. Минимум −${5*n}, конец −${4*n}.`),
+          task(`Аппарат прибыл в точку −${2*n}. До этого он прошёл ${3*n} вправо, ${7*n} влево и ${n} вправо. Найди точку старта.`, n, 'Вычисли общий сдвиг и вычти его из конечной координаты.', `Сдвиг равен −${3*n}. Старт: −${2*n} − (−${3*n}) = ${n}.`),
+          task(`Аппарат посетил отметки −${4*n}, ${3*n}, −${2*n} и ${5*n} в таком порядке. Найди длину маршрута и расстояние между крайними отметками.`, [['Длина маршрута',19*n],['Расстояние между крайними',9*n]], 'Сумма переходов и размах крайних отметок — разные величины.', `Переходы: ${7*n}, ${5*n}, ${7*n}, всего ${19*n}. Крайние отметки −${4*n} и ${5*n}, расстояние ${9*n}.`),
+        ];
+        case 4: return [
+          task(`Вычисли: |−${5*n} + ${2*n}| + |${n} − ${6*n}| − |−${4*n} + ${n}|.`, 5*n, 'Вычисли выражение внутри каждого модуля отдельно.', `Модули равны ${3*n}, ${5*n} и ${3*n}. Остаётся ${5*n}.`),
+          task(`Известно, что |x − ${n}| = ${n+5} и |x + 2| < ${n+4}. Найди x и сумму двух модулей.`, [['Значение x',-5],['Сумма модулей',n+8]], 'Первое равенство задаёт две точки. Выбери одну по второму условию.', `Кандидаты −5 и ${2*n+5}. У −5 второй модуль равен 3. Сумма равна ${n+8}.`),
+          task(`Найди оба отрицательных решения равенства ||x| − ${n+6}| = 4.`, [['Меньшее',-n-10],['Большее',-n-2]], 'Сначала реши задачу для неотрицательного числа |x|.', `Модуль |x| может быть ${n+2} или ${n+10}. Отрицательные решения: −${n+10} и −${n+2}.`),
+          task(`Вычисли: (|−${5*n} + ${n}| − |${n} − ${3*n}|) · |−${2*n} − 3|.`, 2*n*(2*n+3), 'Сначала упрости три модуля, потом выполни действия в скобке.', `Получаем (${4*n} − ${2*n}) · ${2*n+3} = ${2*n*(2*n+3)}.`),
+        ];
+        case 5: return [
+          task(`Вычисли: (−${n}/6 + ${n}/4) : (−${n}/18) + ${n+4}/4.`, `${n-2}/4`, 'Приведи дроби в скобке к знаменателю 12.', `Скобка равна ${n}/12, частное равно −3/2. Итог: ${n-2}/4.`),
+          task(`Вычисли: (−${n}) · (1,25 − 2,75) − ${7*n} : (−0,7).`, `${23*n}/2`, 'Определи знаки произведения и частного до вычитания.', `Первое произведение равно ${3*n}/2, частное равно −${10*n}. Разность равна ${23*n}/2.`),
+          task(`Вычисли: (−${n}/6 − ${n}/9) · (−18/${5*n}) − 1/4.`, '3/4', 'У дробей в скобке общий знаменатель 18.', `Скобка равна −${5*n}/18. Произведение равно 1. Вычитаем 1/4 и получаем 3/4.`),
+          task(`Вычисли: (−${n},2 + 1/5) : (−0,5) − (−${n}/8) · (16/3).`, `${8*n}/3`, 'В дробной части числителя десятичные доли взаимно уничтожаются.', `Частное равно ${2*n}. Произведение равно −${2*n}/3, поэтому итог ${8*n}/3.`),
+        ];
+        case 6: return [
+          task(`Вычисли 2a² − 3ab + b² при a = −${n} и b = 4.`, 2*n*n+12*n+16, 'Отрицательное число подставляй в скобках.', `a² = ${n*n}, ab = −${4*n}, b² = 16. Сумма равна ${2*n*n+12*n+16}.`),
+          task(`Найди путь по формуле S = v₁t₁ + v₂t₂. Дрон летел 1,25 ч со скоростью ${12*n} км/ч и 0,75 ч со скоростью ${8*n} км/ч. Ответ в км.`, 21*n, 'Сопоставь каждую скорость со временем её участка.', `Участки равны ${15*n} и ${6*n} км. Всего ${21*n} км.`),
+          task(`По формуле E = (P − p)t − L найди E при P = ${84+n}, p = 19, t = 2,4 и L = 38.`, `${590+12*n}/5`, 'Потери L вычитаются после умножения на время.', `E = (${65+n} · 12)/5 − 38 = ${590+12*n}/5.`),
+          task(`Вычисли 2(a − b)² − ab при a = −${n} и b = 3.`, 2*(n+3)**2+3*n, 'Посчитай разность a − b и произведение ab отдельно.', `a − b = −${n+3}, ab = −${3*n}. Итог: ${2*(n+3)**2+3*n}.`),
+        ];
+        case 7: return [
+          task(`Реши: 4(2x − ${n}) − 3(x + 5) = 2x + ${2*n+3}.`, 2*n+6, 'При раскрытии скобок умножь −3 на оба слагаемых.', `После переноса получаем 3x = ${6*n+18}. Отсюда x = ${2*n+6}.`),
+          task(`Найди точный корень: (x − ${n})/3 + (x + 1)/2 = ${n+6}.`, `${8*n+33}/5`, 'Умножь обе части уравнения на 6.', `2(x − ${n}) + 3(x + 1) = ${6*n+36}. Отсюда 5x = ${8*n+33}.`),
+          task(`Реши: 0,6(5x − ${n}) − 0,25(4x + 8) = 1,2x − 8,4.`, `${3*n-32}/4`, 'Раскрой скобки, затем собери члены с x слева.', `После переноса 0,8x = (${3*n} − 32)/5, поэтому x = (${3*n} − 32)/4.`),
+          task(`Найди точный корень: 2 − (3x − ${n})/4 = (x + 7)/6.`, `${3*n+10}/11`, 'Умножь обе части на 12 и не потеряй минус перед числителем.', `24 − 3(3x − ${n}) = 2(x + 7), поэтому 11x = ${3*n+10}.`),
+        ];
+        case 8: return [
+          task(`В трёх отсеках ${4*n+36} модулей. Во втором на 18 больше, чем в первом, а в третьем на 6 меньше удвоенного запаса первого. Найди запасы всех отсеков.`, [['Первый',n+6],['Второй',n+24],['Третий',2*n+6]], 'Обозначь запас первого отсека через x и вырази два остальных.', `x + (x + 18) + (2x − 6) = ${4*n+36}. Запасы: ${n+6}, ${n+24}, ${2*n+6}.`),
+          task(`Два дрона разлетелись в противоположных направлениях. Один быстрее на 12 км/ч. Через 2,5 ч между ними ${5*n+150} км. Найди скорости.`, [['Меньшая, км/ч',n+24],['Большая, км/ч',n+36]], 'Расстояние между дронами равно сумме их путей.', `Сумма скоростей ${2*n+60}. Делим её разность с 12 пополам: ${n+24} км/ч; вторая скорость ${n+36} км/ч.`),
+          task(`Купили ${n+20} пропусков по 45 или 70 кредитов, всего на ${45*n+1100} кредитов. Сколько купили каждого типа?`, [['По 45',n+12],['По 70',8]], 'Если дешёвых x, то дорогих столько, сколько останется от общего числа.', `Если считать все пропуска по 45, не хватит 200 кредитов. Каждый дорогой добавляет 25, поэтому дорогих 8, дешёвых ${n+12}.`),
+          task(`Из бюджета потратили четверть исходной суммы и ещё 180 кредитов. Затем потратили треть остатка. Осталось ${2*n+540} кредитов. Найди исходный бюджет.`, 1320+4*n, 'Восстанови остаток перед вторым расходом, затем первый бюджет.', `До второго расхода было ${3*n+810}. Прибавляем 180 и делим на 3/4: ${1320+4*n}.`),
+        ];
+        case 9: return [
+          task(`Точку A(−${n}; ${n+2}) отразили относительно оси y, потом сдвинули на ${n+3} влево и на 7 вниз. Найди её конечные координаты.`, [['x',-3],['y',n-5]], 'Отражение относительно оси y меняет знак x, но не y.', `После отражения (${n}; ${n+2}). После сдвигов (−3; ${n-5}).`),
+          task(`Точки A(−${n}; 4) и C(${n+4}; −3) — противоположные вершины прямоугольника вдоль осей. Найди площадь и периметр.`, [['Площадь',7*(2*n+4)],['Периметр',4*n+22]], 'Найди ширину и высоту по разностям одноимённых координат.', `Стороны ${2*n+4} и 7. Площадь ${7*(2*n+4)}, периметр ${4*n+22}.`),
+          task(`Точку сдвинули на ${n} вправо и на 7 вниз, затем отразили относительно оси x. Получили (−2; 5). Найди исходную точку.`, [['x',-n-2],['y',2]], 'Выполни действия в обратном порядке, начав с отражения.', `До отражения (−2; −5). После отмены сдвига (−${n+2}; 2).`),
+          task(`В прямоугольнике со сторонами вдоль осей противоположны вершины (−${n+2}; ${n+1}) и (${n+4}; −${n+3}). Найди центр и площадь.`, [['x центра',1],['y центра',-1],['Площадь',(2*n+6)*(2*n+4)]], 'Средние координаты дают центр, разности координат дают стороны.', `Центр (1; −1); стороны ${2*n+6} и ${2*n+4}, площадь ${(2*n+6)*(2*n+4)}.`),
+        ];
+        case 10: return [
+          task(`Прямая y = kx + b проходит через (−2; ${2*n+5}) и (4; ${5-4*n}). Найди k и b.`, [['k',-n],['b',5]], 'Раздели изменение y на изменение x и подставь одну точку в формулу.', `k = −${6*n}/6 = −${n}. При x = −2 получаем b = 5.`),
+          task(`Найди координаты пересечения y = 3x − ${n} и y = −2x + ${4*n}.`, [['x',n],['y',2*n]], 'Приравняй правые части двух уравнений.', `5x = ${5*n}, значит x = ${n}, y = ${2*n}.`),
+          task(`Прямая параллельна y = ${n}x − 4 и проходит через (−2; 8). Найди свободный член b и значение y при x = 6.`, [['b',2*n+8],['y при x = 6',8*n+8]], 'Параллельные прямые имеют один и тот же коэффициент наклона.', `k = ${n}, b = 8 + ${2*n} = ${2*n+8}. Подстановка x = 6 даёт ${8*n+8}.`),
+          task(`Прямая проходит через (−2; ${2*n+3}) и (4; ${3-4*n}). Найди наклон и точную абсциссу пересечения с осью x.`, [['k',-n],['Абсцисса',`3/${n}`]], 'После нахождения наклона вычисли свободный член. На оси x значение y равно нулю.', `Уравнение y = −${n}x + 3. При y = 0 получаем x = 3/${n}.`),
+        ];
+        case 11: return [
+          task(`Баки содержат ${8*n+48} л в отношении 5 : 3. Из первого перелили 6 л во второй. Сколько литров теперь в каждом?`, [['Первый, л',5*n+24],['Второй, л',3*n+24]], 'Сначала найди объём одной доли, затем учти переливание.', `Доля равна ${n+6} л. Было ${5*n+30} и ${3*n+18}; стало ${5*n+24} и ${3*n+24} л.`),
+          task(`Для 8 смесей нужно ${8*n} л первого раствора. Второго раствора нужно 3/5 от объёма первого. Найди объёмы обоих растворов для 30 смесей.`, [['Первый, л',30*n],['Второй, л',18*n]], 'Найди, сколько первого раствора нужно для одной смеси.', `По ${n} л первой жидкости на смесь, значит нужно ${30*n} л. Второй требуется 3/5 от этого, то есть ${18*n} л.`),
+          task(`6 роботов за 5 часов изготовили ${30*n} деталей. В новую смену 10 роботов работали 3 часа, затем 8 работали ещё 2 часа. Сколько деталей они изготовили?`, 46*n, 'Найди выработку одного робота за час.', `Один робот изготовляет ${n} деталей в час. За смену (10 · 3 + 8 · 2) · ${n} = ${46*n}.`),
+          task(`A : B = 3 : 4, B : C = 6 : 5. Всего ресурсов ${31*n} единиц. Найди объёмы A, B и C.`, [['A',9*n],['B',12*n],['C',10*n]], 'Сделай число долей ресурса B общим для обоих отношений.', `Общее отношение 9 : 12 : 10. Доля равна ${n}, получаем ${9*n}, ${12*n}, ${10*n}.`),
+        ];
+        case 12: return [
+          task(`На карте 1 : 250 000 участки маршрута дали ${n},5 и ${n-1},5 см. Общие 0,4 см учли дважды. Найди реальную длину маршрута в километрах.`, 5*n-1, 'Вычти перекрытие на карте один раз, затем примени масштаб.', `На карте ${2*n} − 0,4 см. На местности это (${2*n} − 0,4) · 2,5 = ${5*n-1} км.`),
+          task(`Маршрут в ${21*n} км наносят на карты 1 : 350 000 и 1 : 150 000. Найди длину на каждой карте в сантиметрах.`, [['Первая карта, см',6*n],['Вторая карта, см',14*n]], 'Переведи оба масштаба в километры на один сантиметр.', `Делим ${21*n} км на 3,5 и 1,5 км/см. Получаем ${6*n} и ${14*n} см.`),
+          task(`${4*n} см на карте соответствуют ${10*n} км. Найди знаменатель масштаба и реальную длину отрезка в ${n+4} см.`, [['Знаменатель',250000],['Длина, км',`${5*(n+4)}/2`]], 'Сначала найди расстояние, которое соответствует одному сантиметру.', `На 1 см приходится 2,5 км, то есть 250 000 см. Второй отрезок даёт ${n+4} · 2,5 км.`),
+          task(`Два участка маршрута на карте 1 : 125 000 занимают ${n} и ${3*n} см. Скорость 6 км/ч. Сколько минут займёт весь путь?`, 50*n, 'Переведи длину по масштабу, затем найди время.', `Маршрут равен ${4*n} · 1,25 = ${5*n} км. При 6 км/ч один километр занимает 10 минут, всего ${50*n}.`),
+        ];
+        case 13: return [
+          task(`Цену ${800*n} кредитов снизили на 15%, затем новую цену подняли на 20%. Найди итоговую цену и процент роста относительно первоначальной.`, [['Цена',816*n],['Рост, %',2]], 'Повышение считай от цены после скидки, а итог сравни с первоначальной ценой.', `Коэффициент изменения 0,85 · 1,2 = 1,02: цена ${816*n}, рост 2%.`),
+          task(`Число увеличили на 25%, затем результат уменьшили на 10%. Получили ${990*n}. Найди исходное число.`, 880*n, 'Найди произведение двух коэффициентов изменения.', `Итоговый коэффициент 1,25 · 0,9 = 1,125. Делим ${990*n} на него: ${880*n}.`),
+          task(`Из ${480*n} элементов при первой проверке изъяли 12,5%, затем изъяли 10% оставшихся. Найди количество годных и их процент от исходной партии.`, [['Количество',378*n],['Процент', '78,75']], 'Умножь отдельно доли, оставшиеся после каждой проверки.', `Доля годных составляет 0,875 · 0,9 = 0,7875. Это ${378*n} элементов и 78,75%.`),
+          task(`Заряд упал со ${100*n} до ${80*n} единиц. На сколько процентов надо поднять оставшийся заряд, чтобы вернуть исходный?`, 25, 'Искомый процент считай от остатка, а не от исходного.', `Нужно добавить ${20*n} от ${80*n}: 20/80 · 100% = 25%.`),
+        ];
+        case 14: return [
+          task(`У кольца радиусы ${n+5} и ${n} см. Найди коэффициент при π в площади кольца и в суммарной длине его границ.`, [['Коэффициент площади',10*n+25],['Коэффициент длины',4*n+10]], 'Вычти площади кругов, но сложи длины обеих границ.', `Разность квадратов радиусов ${10*n+25}, сумма удвоенных радиусов ${4*n+10}.`),
+          task(`Диаметр первого круга ${6*n} см. Длина второй окружности равна 2/3 длины первой. Найди радиус второго круга и коэффициент при π в разности площадей.`, [['Радиус, см',2*n],['Коэффициент площади',5*n*n]], 'Длина окружности пропорциональна радиусу, площадь — квадрату радиуса.', `Радиусы равны ${3*n} и ${2*n}. Коэффициент разности площадей ${9*n*n} − ${4*n*n} = ${5*n*n}.`),
+          task(`Внешняя окружность кольца имеет длину ${2*(n+3)}π см, площадь кольца равна ${6*n+9}π см². Найди внутренний радиус и коэффициент при π в длине внутренней границы.`, [['Радиус, см',n],['Коэффициент длины',2*n]], 'Восстанови внешний радиус по длине окружности.', `Внешний радиус ${n+3}. Вычитаем из его квадрата ${6*n+9}, получаем ${n*n}. Внутренний радиус ${n}, его окружность ${2*n}π.`),
+          task(`Сумма радиусов двух кругов равна ${2*n+5} см, разность равна 5 см. Найди радиусы и коэффициент при π в сумме площадей.`, [['Меньший радиус',n],['Больший радиус',n+5],['Коэффициент площади',n*n+(n+5)**2]], 'Отними разность от суммы, чтобы получить удвоенный меньший радиус.', `Радиусы ${n} и ${n+5}. Сумма квадратов равна ${n*n+(n+5)**2}.`),
+        ];
+        case 15: return [
+          task(`Один смежный угол на ${2*n+18}° больше другого. Найди оба угла.`, [['Меньший, °',81-n],['Больший, °',99+n]], 'Используй одновременно сумму 180° и заданную разность.', `Меньший угол равен (180 − ${2*n+18})/2 = ${81-n}°, больший ${99+n}°.`),
+          task(`Вертикальные углы заданы выражениями 4x + ${n} и 2x + ${3*n+2} в градусах. Найди x и величину смежного с ними угла.`, [['x',n+1],['Смежный, °',176-5*n]], 'Сначала приравняй вертикальные углы, затем найди дополнение до 180°.', `Получаем x = ${n+1}; вертикальные углы по ${5*n+4}°, смежный равен ${176-5*n}°.`),
+          task(`Четыре угла вокруг точки относятся как 1 : 2 : ${n} : ${n+3}. Найди величину одной доли и наибольший угол.`, [['Одна доля, °',`360/${2*n+6}`],['Наибольший, °',180]], 'Раздели 360° на сумму долей. Для самого большого угла используй все его доли.', `Всего ${2*n+6} долей. Наибольшая часть равна половине всех долей, то есть 180°.`),
+          task(`Биссектриса угла AOB образует с лучом, противоположным OA, угол ${112+n}°. Найди AOB и смежный к нему угол.`, [['AOB, °',136-2*n],['Смежный, °',44+2*n]], 'Полуугол AOB и заданный угол вместе дают 180°.', `Полуугол ${68-n}°, значит AOB равен ${136-2*n}°. Смежный угол ${44+2*n}°.`),
+        ];
+        case 16: return [
+          task(`Внешний угол треугольника равен ${7*(n+10)}°. Два не смежных с ним внутренних угла относятся как 2 : 5. Найди меньший из этих двух углов и внутренний угол при той же вершине, что и внешний.`, [['Меньший из двух, °',2*(n+10)],['Внутренний при внешнем, °',180-7*(n+10)]], 'Внешний угол равен сумме двух удалённых внутренних.', `Одна доля ${n+10}°. Меньший удалённый угол ${2*(n+10)}°, смежный с внешним — ${180-7*(n+10)}°.`),
+          task(`У равнобедренного треугольника внешний угол при вершине равен ${100+2*n}°. Найди внутренний угол при вершине и угол при основании.`, [['Внутренний при вершине, °',80-2*n],['При основании, °',50+n]], 'Сначала вычти внешний угол из 180°, затем используй равенство углов основания.', `При вершине ${80-2*n}°. Остаток ${100+2*n}° делим пополам: ${50+n}°.`),
+          task(`AB = DE = ${n+4} см, AC = DF = ${n+6} см и ∠A = ∠D. Периметр DEF равен ${3*n+17} см. Найди BC и периметр ABC.`, [['BC, см',n+7],['Периметр ABC, см',3*n+17]], 'Обоснуй равенство по двум сторонам и углу между ними, затем вычти две известные стороны.', `Треугольники равны, поэтому BC = EF = ${3*n+17} − ${n+4} − ${n+6} = ${n+7}, периметры равны.`),
+          task(`У равных треугольников стороны первого равны x + ${n}, x + ${n+2} и x + ${n+4}. Периметр второго равен ${6*n+18}. Найди x и длину самой длинной стороны.`, [['x',n+4],['Длина',2*n+8]], 'У равных треугольников равны периметры.', `3x + ${3*n+6} = ${6*n+18}, откуда x = ${n+4}. Самая длинная сторона ${2*n+8}.`),
+        ];
+        case 17: return [
+          task(`При параллельных прямых накрест лежащие углы заданы как 7x − ${n} и 4x + ${2*n+18}. Найди x и величину угла.`, [['x',n+6],['Угол, °',6*n+42]], 'Приравняй два выражения для накрест лежащих углов.', `3x = ${3*n+18}, x = ${n+6}. Подстановка даёт угол ${6*n+42}°.`),
+          task(`Односторонние углы при параллельных прямых относятся как 4 : ${n+7}. Найди меньший угол и его смежный. Введи точные значения.`, [['Меньший, °',`720/${n+11}`],['Смежный, °',`${180*(n+7)}/${n+11}`]], 'Сумма углов равна 180°, раздели её по данному отношению.', `Всего ${n+11} долей по 180/${n+11}°. Углы равны 720/${n+11}° и ${180*(n+7)}/${n+11}°.`),
+          task(`Внутренние односторонние углы равны 4x + ${n} и 2x + ${n}. Найди точное значение x и меньший угол.`, [['x',`${90-n}/3`],['Меньший угол, °',`${180+n}/3`]], 'Составь уравнение по сумме 180°, затем подставь x в меньшее выражение.', `6x + ${2*n} = 180. x = ${90-n}/3, меньший угол 2x + ${n} = ${180+n}/3°.`),
+          task(`Две секущие образуют с параллельными прямыми острые углы в отношении 3 : 5. Разность тупых углов при двух секущих равна ${2*n+6}°. Найди два острых угла.`, [['Меньший, °',3*n+9],['Больший, °',5*n+15]], 'Тупые углы дополняют острые до 180°, поэтому модули разностей совпадают.', `Две доли дают ${2*n+6}°, одна доля ${n+3}°. Острые углы ${3*n+9}° и ${5*n+15}°.`),
+        ];
+        case 18: return [
+          task(`Приведи к стандартному виду 2x(3x − ${n}) − (4x² − 7x + 9) + (x² + x − 2). Введи коэффициенты.`, [['При x²',3],['При x',8-2*n],['Свободный член',-11]], 'Не потеряй знаки при вычитании многочлена.', `Коэффициенты: 6 − 4 + 1 = 3; −${2*n} + 7 + 1 = ${8-2*n}; −9 − 2 = −11.`),
+          task(`К произведению (2x − 3)(x + ${n}) прибавили −2x² + 4x − 6. Найди коэффициент при x и свободный член суммы.`, [['При x',2*n+1],['Свободный член',-3*n-6]], 'Член при x получается из двух перекрёстных произведений.', `Произведение даёт коэффициент ${2*n-3} при x и свободный член −${3*n}. После сложения: ${2*n+1} и −${3*n+6}.`),
+          task(`Из (3x − 2)(x + ${n}) вычли (x − 5)(2x + 1). Найди коэффициент при x в разности и значение разности при x = −2.`, [['При x',3*n+7],['Значение при x = −2',-8*n-5]], 'Раскрой оба произведения и поменяй знаки второго многочлена при вычитании.', `Разность имеет коэффициенты 1, ${3*n+7}, ${5-2*n}. При x = −2 получаем ${-8*n-5}.`),
+          task(`В многочлене (2x + k)(x − ${n}) + (4x² + 5x − 7) коэффициент при x равен нулю. Найди k и свободный член.`, [['k',2*n-5],['Свободный член',-n*(2*n-5)-7]], 'Найди коэффициент при x, приравняй его к нулю, затем вычисли свободный член.', `Коэффициент равен k − ${2*n} + 5, поэтому k = ${2*n-5}. Свободный член ${-n*(2*n-5)-7}.`),
+        ];
+        case 19: return [
+          task(`Упрости (3x − ${n})² − (x + 2)². Введи коэффициенты.`, [['При x²',8],['При x',-6*n-4],['Свободный член',n*n-4]], 'При раскрытии квадратов не забудь средние члены.', `Коэффициенты разности: 9 − 1 = 8; −${6*n} − 4 = −${6*n+4}; ${n*n} − 4 = ${n*n-4}.`),
+          task(`Вычисли (${100+n}² − ${100-n}²) + (51² − 49²), не вычисляя отдельные квадраты.`, 400*n+200, 'Разложи каждую разность квадратов на произведение.', `Первое произведение ${2*n} · 200, второе 2 · 100. Итог ${400*n+200}.`),
+          task(`Упрости (2x − ${n})² + (2x + ${n})² − 2(2x − ${n})(2x + ${n}). Найди коэффициент при x² и свободный член.`, [['При x²',0],['Свободный член',4*n*n]], 'Вся запись — квадрат разности двух двучленов.', `Внутри квадрата (2x − ${n}) − (2x + ${n}) = −${2*n}. Выражение равно ${4*n*n}.`),
+          task(`Вычисли ${100+n}² − 2 · ${100+n} · ${100-n} + ${100-n}² + ${100+n} · ${100-n}, используя две формулы.`, 10000+3*n*n, 'Первые три члена образуют квадрат разности. Последнее произведение — разность квадратов.', `Квадрат разности ${4*n*n}, произведение ${10000-n*n}. Сумма = ${10000+3*n*n}.`),
+        ];
+        case 20: return [
+          task(`Разложи левую часть 3x³ − ${3*n*n}x = 0 на множители и найди три различных корня.`, [['Меньший',-n],['Средний',0],['Больший',n]], 'Вынеси 3x и разложи разность квадратов. Не дели уравнение на x.', `3x(x − ${n})(x + ${n}) = 0. Корни: −${n}, 0, ${n}.`),
+          task(`Найди все корни x³ − ${n+2}x² − ${n*n}x + ${(n+2)*n*n} = 0, сначала разложив левую часть на множители.`, [['Меньший',-n],['Средний',n],['Больший',n+2]], 'Сгруппируй первые два и последние два слагаемых.', `Группировка даёт (x − ${n+2})(x² − ${n*n}). Корни: −${n}, ${n}, ${n+2}.`),
+          task(`Найди два различных корня уравнения (2x − ${n})² − (x + 3)² = 0. Введи точные значения.`, [['Меньший',`${n-3}/3`],['Больший',n+3]], 'Замени разность квадратов произведением суммы и разности двучленов.', `Множители x − ${n+3} и 3x − (${n} − 3). Корни: (${n} − 3)/3 и ${n+3}.`),
+          task(`Разложи (x − ${n})(x + 2) − 4(x − ${n}) на множители. Введи сумму и произведение корней уравнения, в котором это выражение равно нулю.`, [['Сумма корней с учётом кратности',n+2],['Произведение корней',2*n]], 'Вынеси общую скобку. После этого приравняй каждый множитель к нулю.', `Выражение равно (x − ${n})(x − 2). Корни ${n} и 2, их сумма ${n+2}, произведение ${2*n}.`),
+        ];
+      }
+    }
+
+    function buildQuestions(id, stage, variant = 0, mode = 'standard') {
+      if (mode === 'basic') {
+        return classicQuestions[id][stage].map(([prompt, choices, correct, solution]) => ({
+          prompt, choices, correct, solution, hint:levels[id - 1].tip
+        }));
+      }
+      if (mode === 'hard') {
+        const n = stage === 'duel' ? 3 + variant % 12 : 2;
+        return hardQuestions(id, n).slice(0, DIFFICULTIES.hard[stage]);
+      }
+      const skills = quizSkills[id];
+      const round = stage === 'duel' ? 2 + variant % 15 : 0;
+      return Array.from({length:CHALLENGE_COUNT[stage]}, (_, skill) => {
+        const n = 2 + (round + skill * 3 + id - 1) % 17;
+        const task = skills[skill](n);
+        const choices = [task.answer, ...task.wrong];
+        let seed = ((id * 37 + skill * 13 + round * 17) ^ 0x9e3779b9) >>> 0;
+        for (let i = choices.length - 1; i > 0; i--) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const j = (seed >>> 16) % (i + 1);
+          [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+        return {...task, choices, correct:choices.indexOf(task.answer)};
+      });
+    }
 
     const badges = [
       {at:1, icon:'Ⅰ', title:'Первый сигнал', text:'Завершить первую учебную систему.'},
@@ -615,24 +1069,61 @@
       {at:20, icon:'∞', title:'Мастер рубежа', text:'Завершить все двадцать миссий.'}
     ];
 
-    const defaultState = () => ({ name:'', xp:0, completed:[], progress:{}, sound:true });
+    const defaultState = () => ({ name:'', difficulty:null, xp:0, completed:[], progress:{}, challengeSteps:{}, duelAttempts:{}, mapAccess:false, sound:true, assessmentVersion:ASSESSMENT_VERSION });
     let state = loadState();
     let activeLevel = null;
-    let activePractice = 0;
-    let practiceCorrect = new Set();
+    let challengeReplays = {};
     let audioCtx = null;
 
     const $ = (s, root=document) => root.querySelector(s);
     const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 
     function loadState() {
-      try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
-      catch { return defaultState(); }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const loaded = {...defaultState(), ...saved};
+        if (saved.assessmentVersion === 2) {
+          // Retained questions are an exact prefix of the previous assessment.
+          for (const {id} of levels) {
+            const steps = loaded.challengeSteps[id];
+            const attempt = loaded.duelAttempts[id];
+            if (attempt?.failedRound >= CHALLENGE_COUNT.duel) {
+              loaded.duelAttempts[id] = {variant:attempt.variant + 1};
+            }
+            if (!steps) continue;
+            if (steps.practice >= CHALLENGE_COUNT.practice) {
+              steps.practice = CHALLENGE_COUNT.practice;
+              markStageComplete(loaded, id, 'practice');
+            }
+            if (steps.duel >= CHALLENGE_COUNT.duel && !Number.isInteger(attempt?.failedRound) && loaded.progress[id]?.practiceMastery) {
+              steps.duel = CHALLENGE_COUNT.duel;
+              markStageComplete(loaded, id, 'duel');
+            }
+          }
+        } else if (saved.assessmentVersion !== ASSESSMENT_VERSION) {
+          for (const progress of Object.values(loaded.progress)) {
+            delete progress.practiceMastery;
+            delete progress.mastery;
+          }
+          loaded.challengeSteps = {};
+          loaded.duelAttempts = {};
+        }
+        loaded.assessmentVersion = ASSESSMENT_VERSION;
+        if (!validDifficulty(loaded.difficulty)) loaded.difficulty = null;
+        return loaded;
+      } catch { return defaultState(); }
     }
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function getProgress(id) { return state.progress[id] || {}; }
-    function currentLevelIndex() { return Math.min(state.completed.length, levels.length - 1); }
-    function isUnlocked(id) { return id === 1 || state.completed.includes(id - 1); }
+    function isMastered(id) { return getProgress(id).mastery === true; }
+    function currentLevelIndex() {
+      const next = levels.findIndex(level => !isMastered(level.id));
+      return next < 0 ? levels.length - 1 : next;
+    }
+    function isUnlocked(id) {
+      return Number.isInteger(id) && id >= 1 && id <= levels.length
+        && (state.mapAccess === true || state.completed.includes(id) || levels.slice(0, id - 1).every(level => isMastered(level.id)));
+    }
     function rankInfo(xp=state.xp) {
       const ranks = [
         {name:'Курсант', min:0, max:300}, {name:'Падаван чисел', min:300, max:700},
@@ -642,21 +1133,51 @@
       return ranks.find(r => xp < r.max) || ranks[ranks.length - 1];
     }
 
+    function chooseDifficulty(profile, mode) {
+      if (!validDifficulty(mode)) return false;
+      if (mode !== (profile.difficulty || 'standard')) {
+        for (const {id} of levels) {
+          const progress = profile.progress[id];
+          if (progress?.mastery) continue;
+          if (progress) delete progress.practiceMastery;
+          delete profile.challengeSteps[id];
+          delete profile.duelAttempts[id];
+        }
+      }
+      profile.difficulty = mode;
+      return true;
+    }
+
+    function showRegistration() {
+      $('#playerNameInput').value = state.name;
+      $('#registerButton').textContent = state.name ? 'Продолжить экспедицию' : 'Начать экспедицию';
+      $('#difficultyOptions').innerHTML = Object.entries(DIFFICULTIES).map(([key, mode]) => {
+        const rounds = {1:'1 раунд', 3:'3 раунда', 4:'4 раунда'};
+        const practice = mode.practice === 2 ? '2 задачи' : '5 задач';
+        return `<label class="difficulty-option">
+          <input type="radio" name="difficulty" value="${key}" ${key === 'standard' ? 'checked' : ''} required>
+          <span><strong>${mode.label}</strong><small>${mode.description}<br>${practice} · ${rounds[mode.duel]}</small></span>
+        </label>`;
+      }).join('');
+    }
+
     function init() {
       initStars();
       bindGlobalEvents();
-      if (state.name) showApp(); else $('#playerNameInput').focus();
+      if (state.name && state.difficulty) showApp();
+      else showRegistration();
     }
 
     function bindGlobalEvents() {
       $('#nameForm').addEventListener('submit', e => {
         e.preventDefault();
         const name = $('#playerNameInput').value.trim();
-        if (!name) return;
+        if (!name || !chooseDifficulty(state, new FormData(e.currentTarget).get('difficulty'))) return;
         state.name = name; saveState(); playSound('start'); showApp();
       });
       $$('.nav-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
       $$('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.jump)));
+      bindMapAccess();
       $('#continueButton').addEventListener('click', () => openMission(levels[currentLevelIndex()].id));
       $('#closeMission').addEventListener('click', closeMission);
       $('#missionOverlay').addEventListener('click', e => { if (e.target === $('#missionOverlay')) closeMission(); });
@@ -678,6 +1199,45 @@
       window.scrollTo({top:0, behavior:'smooth'}); playSound('click');
     }
 
+    function grantMapAccess(profile, code) {
+      if (code.trim() !== MAP_ACCESS_CODE) return false;
+      profile.mapAccess = true;
+      return true;
+    }
+
+    function bindMapAccess() {
+      const code = $('#mapAccessCode');
+      const message = $('#mapAccessMessage');
+      const clearMessage = () => {
+        code.removeAttribute('aria-invalid');
+        message.textContent = '';
+      };
+      code.addEventListener('input', clearMessage);
+      $('#mapAccessForm').addEventListener('submit', event => {
+        event.preventDefault();
+        if (!grantMapAccess(state, code.value)) {
+          code.setAttribute('aria-invalid', 'true');
+          message.textContent = 'Неверный код доступа.';
+          code.focus();
+          code.select();
+          playSound('error');
+          return;
+        }
+        code.value = '';
+        clearMessage();
+        saveState();
+        renderMaps();
+        $('#restoreRoute').focus();
+        playSound('success');
+      });
+      $('#restoreRoute').addEventListener('click', () => {
+        state.mapAccess = false;
+        saveState();
+        renderMaps();
+        code.focus();
+      });
+    }
+
     function renderAll() { renderHUD(); renderMaps(); renderBadges(); }
 
     function renderHUD() {
@@ -686,19 +1246,20 @@
       const pct = rank.name === 'Мастер математики' ? 100 : Math.min(100, ((state.xp-rank.min)/span)*100);
       $('#playerName').textContent = state.name;
       $('#playerRank').textContent = rank.name;
+      $('#currentDifficulty').textContent = `Текущая директива · ${DIFFICULTIES[state.difficulty].label} режим`;
       $('#xpLabel').textContent = `Сила: ${state.xp} XP`;
       $('#nextRankLabel').textContent = rank.name === 'Мастер математики' ? 'максимальный ранг' : `до следующего ранга: ${rank.max-state.xp}`;
       $('#rankProgress').style.width = `${pct}%`;
       $('#statXp').textContent = `${state.xp} XP`;
-      $('#statLevels').textContent = `${state.completed.length} / 20`;
+      $('#statLevels').textContent = `${levels.filter(({id}) => isMastered(id)).length} / ${levels.length}`;
       $('#statBadges').textContent = `${badges.filter(b=>state.completed.length>=b.at).length} / 4`;
       $('#statRank').textContent = rank.name;
       $('#soundToggle').textContent = state.sound ? '♪' : '×';
       $('#soundToggle').title = state.sound ? 'Выключить звук' : 'Включить звук';
       const level = levels[currentLevelIndex()];
-      const allDone = state.completed.length === levels.length;
+      const allDone = levels.every(({id}) => isMastered(id));
       $('#welcomeTitle').textContent = allDone ? `Маршрут завершён, ${state.name}` : `${state.name}, курс на систему ${String(level.id).padStart(2,'0')}`;
-      $('#currentMissionText').textContent = allDone ? 'Все учебные системы исследованы. Можно вернуться к любой миссии и повторить визуализации.' : level.title;
+      $('#currentMissionText').textContent = allDone ? 'Освоение всех тем подтверждено.' : state.completed.includes(level.id) ? `${level.title} · осталось подтвердить освоение темы` : level.title;
       $('#continueButton').textContent = allDone ? 'Повторить финальную миссию' : 'Открыть миссию';
       $('#heroPlanetLabel').textContent = allDone ? 'Маршрут завершён' : `Система ${String(level.id).padStart(2,'0')}`;
       $('#heroPlanet').style.background = `radial-gradient(circle at 34% 30%, #eefaff 0, ${palette[(level.id-1)%palette.length]} 24%, #183c58 62%, #07111b 100%)`;
@@ -710,15 +1271,21 @@
       const unlocked = isUnlocked(level.id);
       const completed = state.completed.includes(level.id);
       const progress = getProgress(level.id);
-      const doneStages = ['theory','training','practice','duel'].filter(s=>progress[s]).length;
-      const status = completed ? '✓' : unlocked ? '→' : '▣';
-      return `<button class="planet-card ${!unlocked?'locked':''} ${completed?'completed':''} ${unlocked&&!completed?'current':''}" style="--planet:${palette[(level.id-1)%palette.length]}" data-level="${level.id}" ${!unlocked?'disabled':''}>
-        <div><div class="planet-top"><span class="planet-index">СИСТЕМА ${String(level.id).padStart(2,'0')}</span><span class="planet-status">${status}</span></div><div class="planet-sphere"></div><h3>${level.title}</h3></div>
+      const doneStages = ['theory','training','practiceMastery','mastery'].filter(s=>progress[s]).length;
+      const mastered = isMastered(level.id);
+      const status = mastered ? '✓' : unlocked ? '→' : '▣';
+      const statusLabel = mastered ? 'Освоено' : completed ? 'Нужна проверка освоения' : unlocked ? 'Доступно' : 'Закрыто';
+      return `<button class="planet-card ${!unlocked?'locked':''} ${mastered?'completed':''} ${level.id===levels[currentLevelIndex()].id&&!mastered?'current':''}" style="--planet:${palette[(level.id-1)%palette.length]}" data-level="${level.id}" ${!unlocked?'disabled':''}>
+        <div><div class="planet-top"><span class="planet-index">СИСТЕМА ${String(level.id).padStart(2,'0')}</span><span class="planet-status" aria-label="${statusLabel}" title="${statusLabel}">${status}</span></div><div class="planet-sphere"></div><h3>${level.title}</h3></div>
         <div class="planet-meta"><div class="mini-progress"><i style="width:${doneStages*25}%"></i></div><span>${doneStages}/4</span></div>
       </button>`;
     }
 
     function renderMaps() {
+      const freeAccess = state.mapAccess === true;
+      $('#mapAccessForm').hidden = freeAccess;
+      $('#mapAccessActive').hidden = !freeAccess;
+      $('#routeStatus').textContent = freeAccess ? 'Все уровни доступны.' : 'Маршрут открывается последовательно.';
       const current = currentLevelIndex();
       $('#fullMap').innerHTML = levels.map(planetCard).join('');
       const start = Math.max(0, Math.min(current - 1, levels.length - 4));
@@ -736,7 +1303,7 @@
     function openMission(id) {
       const level = levels.find(l=>l.id===id);
       if (!level || !isUnlocked(id)) return;
-      activeLevel = level; activePractice = 0; practiceCorrect = new Set();
+      activeLevel = level; challengeReplays = {};
       $('#missionNum').textContent = String(id).padStart(2,'0');
       $('#missionHeading').textContent = level.title;
       $('#missionOverlay').hidden = false;
@@ -752,20 +1319,20 @@
       const p = getProgress(activeLevel.id);
       if (!p.theory) return 'theory';
       if (!p.training) return 'training';
-      if (!p.practice) return 'practice';
+      if (!p.practiceMastery) return 'practice';
       return 'duel';
     }
 
     function stageUnlocked(stage) {
       const p = getProgress(activeLevel.id);
-      return stage === 'theory' || (stage === 'training' && p.theory) || (stage === 'practice' && p.training) || (stage === 'duel' && p.practice);
+      return stage === 'theory' || (stage === 'training' && p.theory === true) || (stage === 'practice' && p.training === true) || (stage === 'duel' && p.practiceMastery === true);
     }
 
     function renderMission() {
       const l = activeLevel;
       $('#theoryPanel').innerHTML = `<div class="lesson-grid"><div class="holo-card"><h3>Голокрон знания</h3><p>${l.theory}</p><div class="formula">${l.formula}</div><div class="mentor-line"><div class="mentor-avatar">N</div><p><b>Наставник Нова:</b><br>${l.tip}</p></div><div class="training-footer"><button class="btn primary" id="theoryDone">${getProgress(l.id).theory?'Повторить тренировку':'Знание принято'}</button></div></div><div class="viz-card"><div class="viz-head"><span>Голографическая модель</span><span class="live-dot">активна</span></div><div class="viz-stage" id="theoryViz"></div></div></div>`;
       $('#trainingPanel').innerHTML = `<div class="lesson-grid"><div class="holo-card"><h3>Интерактивная тренировка</h3><p>Изменяй параметры модели и наблюдай, как математическая связь реагирует на твои действия.</p><div class="mentor-line"><div class="mentor-avatar">D</div><p><b>Дроид D-7:</b><br>Датчики синхронизированы. Коснись регуляторов — я обновлю расчёт.</p></div></div><div class="viz-card"><div class="viz-head"><span>Учебный симулятор</span><span class="live-dot">онлайн</span></div><div class="viz-stage" id="trainingViz"></div><div class="controls" id="trainingControls"></div><div class="training-footer"><button class="btn primary" id="trainingDone" disabled>Завершить тренировку</button></div></div></div>`;
-      renderPractice(); renderDuel();
+      renderChallenge('practice'); renderChallenge('duel');
       renderVisualization(l.viz, $('#theoryViz'), false);
       renderVisualization(l.viz, $('#trainingViz'), true);
       $('#theoryDone').addEventListener('click', () => { completeStage('theory'); renderMission(); selectTab('training'); });
@@ -782,71 +1349,243 @@
     }
 
     function updateTabs() {
-      $$('.tab-btn').forEach(b => b.classList.toggle('locked', !stageUnlocked(b.dataset.tab)));
+      $$('.tab-btn').forEach(b => {
+        const locked = !stageUnlocked(b.dataset.tab);
+        b.classList.toggle('locked', locked);
+        b.setAttribute('aria-disabled', locked);
+      });
+    }
+
+    function markStageComplete(profile, id, stage) {
+      const p = profile.progress[id] ||= {};
+      if (stage === 'practice') p.practiceMastery = true;
+      if (stage === 'duel') p.mastery = true;
+      const earned = !p[stage];
+      if (earned) {
+        p[stage] = true;
+        profile.xp += STAGE_XP[stage];
+      }
+      if (stage === 'duel' && !profile.completed.includes(id)) {
+        profile.completed.push(id);
+        profile.completed.sort((a,b)=>a-b);
+      }
+      return earned;
     }
 
     function completeStage(stage) {
-      state.progress[activeLevel.id] ||= {};
-      if (!state.progress[activeLevel.id][stage]) {
-        state.progress[activeLevel.id][stage] = true;
-        state.xp += STAGE_XP[stage];
+      const before = state.completed.length;
+      if (markStageComplete(state, activeLevel.id, stage)) {
         toast(`+${STAGE_XP[stage]} XP`, stage==='duel'?'Система исследована':'Этап завершён');
         playSound(stage==='duel'?'complete':'success');
       }
-      if (stage==='duel' && !state.completed.includes(activeLevel.id)) {
-        const before = state.completed.length;
-        state.completed.push(activeLevel.id); state.completed.sort((a,b)=>a-b);
+      if (state.completed.length > before) {
         const badge = badges.find(b=>b.at===state.completed.length && b.at>before);
         if (badge) setTimeout(()=>toast(`Голокрон: ${badge.title}`,'Новое достижение'), 550);
       }
       saveState(); renderAll(); updateTabs();
     }
 
-    function renderPractice() {
-      const q = activeLevel.practice[activePractice];
-      const done = getProgress(activeLevel.id).practice;
-      $('#practicePanel').innerHTML = `<div class="question-wrap"><div class="question-count">Практика · задача ${activePractice+1} из 2</div><h3>${q[0]}</h3><div class="answers">${q[1].map((a,i)=>`<button class="answer-btn" data-answer="${i}">${a}</button>`).join('')}</div><div class="feedback" id="practiceFeedback">Выбери ответ. Ошибка не отнимает очки — наставник объяснит шаг.</div>${done?'<div class="training-footer"><button class="btn success" id="toDuel">К поединку →</button></div>':''}</div>`;
-      $$('.answer-btn', $('#practicePanel')).forEach(b=>b.addEventListener('click',()=>answerPractice(Number(b.dataset.answer))));
-      $('#toDuel')?.addEventListener('click',()=>selectTab('duel'));
+    const escapeTask = value => String(value).replace(/[&<>]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[c]));
+
+    function parseChallengeNumber(value) {
+      const s = String(value).trim().replace(/[\u0020\u00a0\u202f](?=\d{3}(?:[\s.,/]|$))/g, '').replace(/\u2212/g, '-');
+      const fraction = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(s);
+      if (fraction) {
+        const denominator = BigInt(fraction[2]);
+        return denominator ? [BigInt(fraction[1]), denominator] : null;
+      }
+      const decimal = /^([+-]?)(?:(\d+)(?:[.,](\d+))?|[.,](\d+))$/.exec(s);
+      if (!decimal) return null;
+      const digits = decimal[3] || decimal[4] || '';
+      return [BigInt(`${decimal[1]}${decimal[2] || '0'}${digits}`), 10n ** BigInt(digits.length)];
     }
 
-    function answerPractice(index) {
-      const q = activeLevel.practice[activePractice];
-      const buttons = $$('.answer-btn', $('#practicePanel'));
-      if (index===q[2]) {
-        buttons[index].classList.add('correct'); buttons.forEach(b=>b.disabled=true);
-        $('#practiceFeedback').className='feedback good'; $('#practiceFeedback').innerHTML=`<b>Верно.</b> ${q[3]}`;
-        practiceCorrect.add(activePractice); playSound('success');
-        setTimeout(()=>{
-          if (activePractice<1) { activePractice++; renderPractice(); }
-          else { completeStage('practice'); renderMission(); selectTab('duel'); }
-        }, 850);
-      } else {
-        buttons[index].classList.add('wrong');
-        $('#practiceFeedback').className='feedback bad'; $('#practiceFeedback').innerHTML=`<b>Проверь рассуждение.</b> ${q[3]}`;
-        playSound('error'); setTimeout(()=>buttons[index].classList.remove('wrong'),600);
+    function matchesChallengeNumber(parsed, expected) {
+      const [actualNum, actualDen] = parsed;
+      const [expectedNum, expectedDen] = parseChallengeNumber(expected);
+      return actualNum * expectedDen === expectedNum * actualDen;
+    }
+
+    function challengeStageLabel(stage, solved, total) {
+      return stage === 'duel'
+        ? `Раунд ${Math.min(solved + 1, total)} из ${total}`
+        : `Практика · задача ${Math.min(solved + 1, total)} из ${total}`;
+    }
+
+    function duelBanner(solved, total) {
+      const remaining = total - solved;
+      return `<div class="duel-banner"><div class="duel-core" aria-hidden="true">⚡</div><div>
+        <h3>${remaining ? 'Финальный поединок' : 'Поединок завершён'}</h3>
+        <p>Сегменты щита: <strong data-shield-count>${remaining} / ${total}</strong></p>
+        <div class="duel-shield" aria-hidden="true">${Array.from({length:total}, (_, i) => `<i class="${i >= remaining ? 'broken' : ''}"></i>`).join('')}</div>
+      </div></div>`;
+    }
+
+    function showDuelFailure(panel, id, task, replay, variant, total, round, focus) {
+      panel.innerHTML = `<div class="question-wrap">
+        ${duelBanner(round, total)}
+        <h3>Попытка не засчитана</h3>
+        <p>В раунде ${round + 1} из ${total} допущена ошибка. Для подтверждения темы нужны все верные ответы за одну попытку.</p>
+        <div class="feedback bad">Разбор: ${escapeTask(task.solution)}</div>
+        <div class="challenge-actions">
+          <button class="btn" data-review-practice>К практике</button>
+          <button class="btn primary" data-retry-duel>Новая попытка</button>
+        </div></div>`;
+      $('[data-review-practice]', panel).addEventListener('click', () => selectTab('practice'));
+      const retry = $('[data-retry-duel]', panel);
+      retry.addEventListener('click', () => {
+        if (replay) challengeReplays.duel = {position:0, variant:variant+1};
+        else {
+          state.duelAttempts[id] = {variant:variant+1};
+          saveState();
+        }
+        renderChallenge('duel', true);
+      });
+      if (focus) {
+        $('#missionBody').scrollTop = 0;
+        retry.focus({preventScroll:true});
       }
     }
 
-    function renderDuel() {
-      const q = activeLevel.duel;
-      const won = getProgress(activeLevel.id).duel;
-      $('#duelPanel').innerHTML = `<div class="question-wrap"><div class="duel-banner"><div class="duel-core">⚡</div><div><h3>${won?'Поединок завершён':'Финальный поединок'}</h3><p>${won?'Система уже находится под твоей защитой.':'Один точный расчёт откроет следующую систему.'}</p></div></div><div class="question-count">Контрольная задача</div><h3>${q[0]}</h3><div class="answers">${q[1].map((a,i)=>`<button class="answer-btn" data-duel-answer="${i}" ${won?'disabled':''}>${a}</button>`).join('')}</div><div class="feedback ${won?'good':''}" id="duelFeedback">${won?'Решение подтверждено. Можно повторить любую часть миссии.':'Выбери ответ. Попытки не ограничены.'}</div>${won&&activeLevel.id<20?'<div class="training-footer"><button class="btn primary" id="nextMission">Следующая система →</button></div>':''}</div>`;
-      $$('[data-duel-answer]', $('#duelPanel')).forEach(b=>b.addEventListener('click',()=>answerDuel(Number(b.dataset.duelAnswer))));
-      $('#nextMission')?.addEventListener('click',()=>{ const next=activeLevel.id+1; closeMission(); setTimeout(()=>openMission(next),250); });
-    }
+    function renderChallenge(stage, focus = false) {
+      const id = activeLevel.id;
+      const panel = $(`#${stage}Panel`);
+      const duel = stage === 'duel';
+      const replayRun = challengeReplays[stage];
+      const replay = Boolean(replayRun);
+      const attempt = duel ? (replayRun || state.duelAttempts[id] || {variant:0}) : null;
+      const tasks = buildQuestions(id, stage, attempt?.variant, state.difficulty);
+      const done = duel ? isMastered(id) : getProgress(id).practiceMastery;
+      if (duel && Number.isInteger(attempt.failedRound)) {
+        showDuelFailure(panel, id, tasks[attempt.failedRound], replay, attempt.variant, tasks.length, attempt.failedRound, focus);
+        return;
+      }
+      if (done && !replay) {
+        const nextId = id + 1;
+        panel.innerHTML = `<div class="question-wrap">
+          ${duel ? duelBanner(tasks.length, tasks.length) : '<h3 tabindex="-1">Практика завершена</h3>'}
+          <div class="challenge-actions">
+            <button class="btn" data-replay-challenge>Решить снова</button>
+            ${duel ? (id < levels.length && isUnlocked(nextId) ? '<button class="btn primary" data-next-mission>Следующая система →</button>' : '<button class="btn primary" data-finish-route>К карте галактики</button>') : '<button class="btn primary" data-go-duel>К поединку →</button>'}
+          </div></div>`;
+        $('[data-replay-challenge]', panel).addEventListener('click', () => {
+          challengeReplays[stage] = {position:0, variant:duel ? attempt.variant + 1 : 0};
+          renderChallenge(stage, true);
+        });
+        $('[data-go-duel]', panel)?.addEventListener('click', () => {
+          selectTab('duel');
+          $('#duelPanel [data-task-title], #duelPanel [data-replay-challenge]')?.focus();
+        });
+        $('[data-next-mission]', panel)?.addEventListener('click', () => openMission(nextId));
+        $('[data-finish-route]', panel)?.addEventListener('click', () => { closeMission(); switchView('map'); });
+        if (focus) $('[data-replay-challenge]', panel).focus();
+        return;
+      }
 
-    function answerDuel(index) {
-      const q = activeLevel.duel;
-      const buttons = $$('[data-duel-answer]', $('#duelPanel'));
-      if (index===q[2]) {
-        buttons[index].classList.add('correct'); buttons.forEach(b=>b.disabled=true);
-        $('#duelFeedback').className='feedback good'; $('#duelFeedback').innerHTML=`<b>Победа.</b> ${q[3]}`;
-        completeStage('duel'); setTimeout(()=>{ renderDuel(); updateTabs(); },700);
-      } else {
-        buttons[index].classList.add('wrong'); $('#duelFeedback').className='feedback bad';
-        $('#duelFeedback').innerHTML=`<b>Щит выдержал — попробуй ещё.</b> ${q[3]}`;
-        playSound('error'); setTimeout(()=>buttons[index].classList.remove('wrong'),600);
+      const position = replay ? replayRun.position : (state.challengeSteps[id]?.[stage] || 0);
+      const task = tasks[position];
+      const titleId = `${stage}TaskTitle`;
+      const formatId = `${stage}AnswerFormat`;
+      panel.innerHTML = `<div class="question-wrap">
+        ${duel ? duelBanner(position, tasks.length) : ''}
+        <div class="question-count">${challengeStageLabel(stage, position, tasks.length)}</div>
+        ${duel ? '<p class="answer-format">Для победы нужны все верные ответы за одну попытку, без подсказок.</p>' : ''}
+        <h3 id="${titleId}" data-task-title tabindex="-1">${escapeTask(task.prompt)}</h3>
+        <form aria-labelledby="${titleId}" data-challenge-form>
+          <fieldset class="answers" aria-labelledby="${titleId}" ${task.fields ? `aria-describedby="${formatId}"` : ''}>
+            ${task.fields
+              ? task.fields.map(([label]) => `<label class="answer-field"><span>${escapeTask(label)}</span><input type="text" maxlength="40" autocomplete="off" spellcheck="false" required></label>`).join('')
+              : task.choices.map((option, index) => `<label class="answer-choice"><input type="radio" name="choice" value="${index}" required><span>${escapeTask(option)}</span></label>`).join('')}
+          </fieldset>
+          ${task.fields ? `<p class="answer-format" id="${formatId}">Вводи только числа. Дробь: 3/4 или 0,75.</p>` : ''}
+          <div class="feedback" data-challenge-feedback role="status" hidden></div>
+          <div class="challenge-actions">
+            ${duel ? '' : '<button type="button" class="btn" data-challenge-hint>Подсказка</button>'}
+            <button type="submit" class="btn primary" data-check-answer>Проверить</button>
+            <button type="button" class="btn primary" data-next-task hidden>${position + 1 === tasks.length ? 'Завершить этап' : duel ? 'Следующий раунд →' : 'Следующая задача →'}</button>
+          </div>
+        </form>
+      </div>`;
+
+      const form = $('[data-challenge-form]', panel);
+      const check = $('[data-check-answer]', form);
+      const hint = $('[data-challenge-hint]', form);
+      const next = $('[data-next-task]', form);
+      const feedback = $('[data-challenge-feedback]', panel);
+      const setFeedback = (text, status = '') => {
+        feedback.hidden = false;
+        feedback.className = `feedback ${status}`;
+        feedback.textContent = text;
+      };
+      hint?.addEventListener('click', () => setFeedback(`Наставник Нова: ${task.hint}`));
+      const numericInputs = $$('input[type="text"]', form);
+      numericInputs.forEach(input => input.addEventListener('input', () => input.removeAttribute('aria-invalid')));
+
+      let accepted = false;
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (accepted) return;
+        let correct;
+        if (task.fields) {
+          const parsed = numericInputs.map(input => parseChallengeNumber(input.value));
+          numericInputs.forEach((input, i) => {
+            if (parsed[i]) input.removeAttribute('aria-invalid');
+            else input.setAttribute('aria-invalid', 'true');
+          });
+          if (parsed.includes(null)) {
+            const invalid = numericInputs[parsed.indexOf(null)];
+            setFeedback('Введи число или дробь с ненулевым знаменателем.', 'bad');
+            invalid.focus();
+            return;
+          }
+          correct = parsed.every((value, i) => matchesChallengeNumber(value, task.fields[i][1]));
+        } else {
+          const selected = $('input:checked', form);
+          if (!selected) return;
+          correct = Number(selected.value) === task.correct;
+        }
+        if (!correct) {
+          if (duel) {
+            if (replay) replayRun.failedRound = position;
+            else {
+              state.duelAttempts[id] = {variant:attempt.variant, failedRound:position};
+              (state.challengeSteps[id] ||= {}).duel = 0;
+              saveState();
+            }
+            renderChallenge(stage, true);
+          } else setFeedback(`Пока неверно. Наставник Нова: ${task.hint}`, 'bad');
+          playSound('error');
+          return;
+        }
+        accepted = true;
+        const solved = position + 1;
+        if (replay) {
+          if (solved === tasks.length) delete challengeReplays[stage];
+          else replayRun.position = solved;
+        } else {
+          (state.challengeSteps[id] ||= {})[stage] = solved;
+          if (solved === tasks.length) completeStage(stage);
+          else saveState();
+        }
+        if (duel) {
+          $('[data-shield-count]', panel).textContent = `${tasks.length - solved} / ${tasks.length}`;
+          $$('.duel-shield i', panel)[tasks.length - solved].classList.add('broken');
+        }
+        $('fieldset', form).disabled = true;
+        check.hidden = true;
+        if (hint) hint.hidden = true;
+        next.hidden = false;
+        setFeedback(duel && solved < tasks.length ? 'Верно. Сегмент щита снят.' : `Верно. ${task.solution}`, 'good');
+        playSound('success');
+        next.focus({preventScroll:true});
+        feedback.scrollIntoView({block:'nearest'});
+      });
+      next.addEventListener('click', () => {
+        renderChallenge(stage, true);
+      });
+      if (focus) {
+        $('#missionBody').scrollTop = 0;
+        $('[data-task-title]', panel).focus({preventScroll:true});
       }
     }
 
