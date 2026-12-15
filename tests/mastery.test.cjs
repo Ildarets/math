@@ -9,172 +9,73 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\binit\(\)
 
 function application(savedState = {}) {
   const context = vm.createContext({
-    localStorage: { getItem: () => JSON.stringify(savedState) },
+    localStorage: {getItem: () => JSON.stringify(savedState)}
   });
   vm.runInContext(script, context);
   return source => vm.runInContext(source, context);
 }
 
-test('the map code unlocks all topics without awarding mastery or XP', () => {
-  const run = application({assessmentVersion:3, name:'Pilot', difficulty:'standard', xp:35});
-  assert.equal(run('isUnlocked(20)'), false);
-  assert.equal(run("grantMapAccess(state, '9204')"), false);
-  assert.equal(run('isUnlocked(20)'), false);
-  assert.equal(run("grantMapAccess(state, '9205')"), true);
-  assert.equal(run('levels.every(({id}) => isUnlocked(id))'), true);
-  assert.equal(run('isUnlocked(21)'), false);
-  assert.equal(run('state.xp'), 35);
-  assert.equal(run('state.completed.length'), 0);
-  assert.equal(run('isMastered(20)'), false);
-  assert.equal(run('activeLevel = levels[19]; nextOpenStage()'), 'theory');
-  assert.equal(run('state.mapAccess = false; isUnlocked(20)'), false);
-});
-
-test('saved map access survives reloads without advancing the sequential route', () => {
-  const run = application({assessmentVersion:3, name:'Pilot', difficulty:'standard', mapAccess:true});
-  assert.equal(run('isUnlocked(20)'), true);
-  assert.equal(run('currentLevelIndex()'), 0);
-  assert.equal(run('isMastered(20)'), false);
-});
-
-test('every topic has five practice and three duel items with one correct option', () => {
+test('the textbook route contains 46 ordered topics in six chapters', () => {
   const run = application();
-  assert.equal(run('levels.length'), 20);
-  run(`for (const {id} of levels) {
-    const practice = buildQuestions(id, 'practice');
-    const attempts = Array.from({length:15}, (_, i) => buildQuestions(id, 'duel', i));
-    if (practice.length !== 5 || attempts.some(round => round.length !== 3)) throw Error('Task count: ' + id);
-    const authoredTasks = [...practice, ...attempts.flat()];
-    const keys = authoredTasks.map(task => JSON.stringify([task.prompt, [...task.choices].sort()]));
-    if (new Set(keys).size !== keys.length) throw Error('Repeated task: ' + id);
-    if (JSON.stringify(attempts[0]) !== JSON.stringify(buildQuestions(id, 'duel', 0))) throw Error('Unstable quiz: ' + id);
-    if (new Set(authoredTasks.map(task => task.correct)).size !== 4) throw Error('Unbalanced option positions: ' + id);
-    for (const task of authoredTasks) {
-      if (!task.prompt || !task.solution || !task.hint) throw Error('Incomplete task: ' + id);
-      if (task.choices.length !== 4 || new Set(task.choices).size !== 4 ||
-        task.choices[task.correct] !== task.answer) throw Error('Invalid choices: ' + task.prompt);
-    }
-  }`);
+  assert.equal(run('levels.length'), 46);
+  assert.equal(run('new Set(levels.map(level => level.title)).size'), 46);
+  assert.equal(run('chapters.map(({end},i) => end - (chapters[i-1]?.end || 0)).join()'), '10,7,7,7,8,7');
+  assert.equal(run('levels.every((level,i) => level.id === i + 1 && level.theory && level.formula && level.tip)'), true);
+  assert.match(run('levels[0].title'), /^Рациональные числа$/);
+  assert.match(run('levels[10].title'), /^Числовые промежутки$/);
+  assert.match(run('levels[39].title'), /^Линейное уравнение с двумя переменными$/);
+  assert.match(run('levels[45].title'), /^Линейные неравенства с двумя переменными/);
+  assert.equal(run('badges.at(-1).at'), 46);
 });
 
-test('sample answers cover arithmetic, equations, geometry and algebra in every topic', () => {
+test('every topic has valid workbench examples and distinct practice and duel tasks in all modes', () => {
   const run = application();
-  const cases = [
-    [5, '35'], [1, '0,24'], [1, '\u221210'], [5, '22'], [2, '23'],
-    [4, '101'], [4, '8'], [2, '8'], [1, 'I'], [3, '(0; \u22128)'],
-    [2, '24'], [3, '1 : 800000'], [4, '96'], [4, '144\u03c0 \u0441\u043c\u00b2'], [2, '117\u00b0'],
-    [1, '72\u00b0'], [3, '131\u00b0'], [3, '7x + 3'], [5, '960'], [1, '8(x + 3)'],
-  ];
-  for (const [i, [skill, answer]] of cases.entries()) {
-    assert.equal(run(`quizSkills[${i+1}][${skill-1}](8).answer`), answer, `topic ${i+1}`);
-  }
-});
-
-test('legacy XP and wins are retained but outdated attempts cannot unlock a new topic', () => {
-  const run = application({
-    xp: 230, completed: [1, 2],
-    progress: {
-      1: {theory:true, training:true, practice:true, duel:true, practiceMastery:true, mastery:true},
-      2: {theory:true, training:true, practice:true, duel:true},
-    },
-    challengeSteps: {1:{practice:2, duel:4}},
-    duelAttempts: {1:{variant:2, failedRound:3}},
-  });
-  assert.equal(run('state.xp'), 230);
-  assert.equal(run('state.assessmentVersion'), 3);
-  assert.equal(run('Object.keys(state.challengeSteps).length'), 0);
-  assert.equal(run('Object.keys(state.duelAttempts).length'), 0);
-  assert.equal(run('getProgress(1).duel'), true);
-  assert.equal(run('isMastered(1)'), false);
-  assert.equal(run('isUnlocked(2)'), true);
-  assert.equal(run('isUnlocked(3)'), false);
-  assert.equal(run('activeLevel = levels[0]; nextOpenStage()'), 'practice');
-  assert.equal(run("stageUnlocked('duel')"), false);
-  assert.equal(run('state.progress[2].mastery = true; isUnlocked(3)'), false);
-  assert.equal(run('state.progress[1].mastery = true; isUnlocked(3)'), true);
-  assert.equal(run('currentLevelIndex()'), 2);
-});
-
-test('unfinished attempts and earned mastery survive the shorter assessment', () => {
-  const run = application({
-    assessmentVersion: 2, xp: 180, completed: [1],
-    progress: {
-      1: {theory:true, training:true, practice:true, duel:true, practiceMastery:true, mastery:true},
-      2: {theory:true, training:true, practice:true, practiceMastery:true},
-    },
-    challengeSteps: {2:{practice:10, duel:2}},
-    duelAttempts: {2:{variant:1}},
-  });
-  assert.equal(run('isUnlocked(2)'), true);
-  assert.equal(run('isUnlocked(3)'), false);
-  assert.equal(run('activeLevel = levels[1]; nextOpenStage()'), 'duel');
-  assert.equal(run('state.challengeSteps[2].practice'), 5);
-  assert.equal(run('state.challengeSteps[2].duel'), 2);
-  assert.equal(run('state.duelAttempts[2].variant'), 1);
-  assert.equal(run('state.xp'), 180);
-});
-
-test('previously solved questions can complete a shortened stage without double XP', () => {
-  const run = application({
-    assessmentVersion: 2, xp: 100,
-    progress: {
-      1: {theory:true, training:true, practice:true, practiceMastery:true},
-      2: {theory:true, training:true},
-    },
-    challengeSteps: {1:{practice:10, duel:3}, 2:{practice:6}},
-  });
-  assert.equal(run('isMastered(1)'), true);
-  assert.equal(run('isUnlocked(2)'), true);
-  assert.equal(run('isUnlocked(3)'), false);
-  assert.equal(run('state.completed.join()'), '1');
-  assert.equal(run('state.xp'), 180);
-  assert.equal(run("markStageComplete(state, 1, 'duel')"), false);
-  assert.equal(run('state.xp'), 180);
-  assert.equal(run('activeLevel = levels[1]; nextOpenStage()'), 'duel');
-});
-
-test('failure on a removed round does not award mastery or break the next attempt', () => {
-  const run = application({
-    assessmentVersion:2, xp:65,
-    progress:{1:{theory:true, training:true, practice:true, practiceMastery:true}},
-    challengeSteps:{1:{practice:10, duel:0}},
-    duelAttempts:{1:{variant:5, failedRound:3}},
-  });
-  assert.equal(run('isUnlocked(2)'), false);
-  assert.equal(run('state.duelAttempts[1].failedRound'), undefined);
-  assert.equal(run('state.duelAttempts[1].variant'), 6);
-  assert.equal(run('state.xp'), 65);
-});
-
-test('all twenty topics have both the original and the harder assessment', () => {
-  const run = application();
-  run(`for (const {id} of levels) {
-    for (const [mode, practiceCount, duelCount] of [['basic', 2, 1], ['standard', 5, 3], ['hard', 2, 4]]) {
-      const practice = buildQuestions(id, 'practice', 0, mode);
-      const duel = buildQuestions(id, 'duel', 0, mode);
-      if (practice.length !== practiceCount || duel.length !== duelCount) throw Error('Task count: ' + id + ' ' + mode);
-      for (const task of [...practice, ...duel]) {
-        if (!(task.prompt && task.hint && task.solution)) throw Error('Incomplete task: ' + id);
-        if (mode === 'hard') {
-          if (!task.fields.length || task.fields.some(([label, answer]) => !label || !parseChallengeNumber(answer))) throw Error('Bad numeric fields: ' + id);
-        } else if (task.choices.length !== 4 || new Set(task.choices).size !== 4 || !task.choices[task.correct]) {
-          throw Error('Invalid choices: ' + id);
+  run(`for (const level of levels) {
+    for (const n of [2,3,4,5]) {
+      for (const example of [level.model(n), level.application(n)]) {
+        if (!example.prompt || !example.solution || !example.fields.every(([label,value]) => label && parseChallengeNumber(value))) {
+          throw Error('Invalid example: ' + level.id);
         }
       }
     }
-    for (let i = 0; i < 12; i++) {
-      const attempt = buildQuestions(id, 'duel', i, 'hard');
-      const next = buildQuestions(id, 'duel', i + 1, 'hard');
-      if (attempt.some((item, j) => item.prompt === next[j].prompt || item.fields.some(([,value]) => !parseChallengeNumber(value)))) throw Error('Invalid retry: ' + id);
+    for (const [mode, practiceCount, duelCount] of [['basic',2,1],['standard',5,3],['hard',2,4]]) {
+      const practice = buildQuestions(level.id,'practice',0,mode);
+      if (practice.length !== practiceCount) throw Error('Practice count: ' + level.id);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const duel = buildQuestions(level.id,'duel',attempt,mode);
+        const tasks = [...practice,...duel];
+        if (duel.length !== duelCount || new Set(tasks.map(task => task.prompt)).size !== tasks.length) {
+          throw Error('Missing or repeated item: ' + level.id + ' ' + mode + ' ' + attempt);
+        }
+        for (const task of tasks) {
+          if (!task.solution || !task.hint) throw Error('Missing feedback: ' + level.id);
+          if (mode === 'hard') {
+            if (!task.fields?.every(([,value]) => parseChallengeNumber(value))) throw Error('Invalid response: ' + task.prompt);
+          } else if (task.choices.length !== 4 || new Set(task.choices).size !== 4 || !task.choices[task.correct]) {
+            throw Error('Ambiguous choices: ' + task.prompt);
+          }
+        }
+      }
     }
   }`);
-  assert.equal(run("buildQuestions(1, 'practice', 0, 'basic')[0].choices[1]"), '875');
-  assert.equal(run("buildQuestions(1, 'duel', 0, 'hard')[0].fields[0][1]"), 95);
-  assert.equal(run("buildQuestions(16, 'duel', 11, 'hard')[0].fields[1][1]"), 12);
-  assert.equal(run("buildQuestions(17, 'duel', 11, 'hard')[3].fields[1][1]"), 85);
 });
 
-test('exact numeric checking handles signed fractions, decimals and invalid answers', () => {
+test('sample application answers are correct across the 46 topics', () => {
+  const run = application();
+  const expectedAtSix = [
+    [8],[22],[-6,2],[1,-7],[400],[10,-16],[6,18],['30/3'],[6,15],[12,72],
+    [-5,2],[6,4],[-12,6],[3,4],[6,5],[2,'6/2'],[-12],[-252],[9,512],[-8,18,6],
+    [-24,7],[-24,7,19],[36,-216,252],[2,5],[4,3],[2,3,10],[-12,6],[2,-5],[2,-24],[6,4],
+    [-7,4],[-18,108],[2,6],[9964,36],['-6/2','6/2'],[-6,36],[12,61],[-6,6,7],[-24,216],
+    [3,4],[18,12],[6,6],[11,6],[6,8],[6,10],[10,5]
+  ];
+  for (const [i,expected] of expectedAtSix.entries()) {
+    const actual = Array.from(run(`levels[${i}].application(6).fields.map(([,value]) => value)`));
+    assert.deepEqual(actual, expected, `topic ${i+1}`);
+  }
+});
+
+test('exact numeric checking accepts equivalent fractions and rejects invalid values', () => {
   const run = application();
   assert.equal(run("matchesChallengeNumber(parseChallengeNumber('0,75'), '3/4')"), true);
   assert.equal(run("matchesChallengeNumber(parseChallengeNumber('\\u221212 / 4'), -3)"), true);
@@ -183,24 +84,105 @@ test('exact numeric checking handles signed fractions, decimals and invalid answ
   assert.equal(run("parseChallengeNumber('4/0')"), null);
 });
 
-test('registration keeps the current mode or restarts only incompatible unfinished assessments', () => {
+test('math rendering stacks numbers and expressions and escapes surrounding text', () => {
+  const run = application();
+  const format = value => run(`renderMath(${JSON.stringify(value)})`);
+  const numeric = format('Вычисли: (−2/4 + 1/2) : (−1/8).');
+  assert.equal((numeric.match(/class="math-fraction"/g) || []).length, 3);
+  assert.match(numeric, /числитель −2, знаменатель 4/);
+  assert.equal(numeric.includes('−2/4'), false);
+  assert.match(format('Ответ: 7/6.'), /знаменатель 6/);
+  assert.match(format('f(x) = [[a² − b|a + 5]]'), /числитель a² − b, знаменатель a \+ 5/);
+  assert.doesNotMatch(format('1.25/3 или a1/2 и 1/2/26'), /class="math-fraction"/);
+  assert.match(format('[[a" < b|c & d]]'), /a&quot; &lt; b, знаменатель c &amp; d/);
+  assert.equal(format('x < y'), 'x &lt; y');
+  assert.equal(run('levels[0].model(3).steps.length'), 3);
+});
+
+test('separate numerator and denominator fields validate whole numbers and a nonzero denominator', () => {
+  const run = application();
+  run(`function sampleField(top, bottom, single = null) {
+    const parts = {
+      '[data-number]': {value:single, disabled:single === null},
+      '[data-numerator]': {value:top},
+      '[data-denominator]': {value:bottom}
+    };
+    return readNumericField({querySelector:selector => parts[selector]});
+  }`);
+  assert.equal(run("matchesChallengeNumber(sampleField('−6', '8').value, '-3/4')"), true);
+  assert.equal(run("matchesChallengeNumber(sampleField('0', '7').value, 0)"), true);
+  assert.equal(run("sampleField('6', '0').invalid[0].value"), '0');
+  assert.equal(run("sampleField('0,5', '3').invalid[0].value"), '0,5');
+  assert.equal(run("matchesChallengeNumber(sampleField('', '', '0,75').value, '3/4')"), true);
+});
+
+test('coordinate plots label both axes and their positive and negative ticks', () => {
+  const run = application();
+  for (const type of ['direct', 'piecewise', 'powers', 'equationGraph', 'systemGraph', 'regions']) {
+    const plot = run(`topicPlot('${type}', 3)`);
+    for (const name of ['X','Y']) {
+      const axis = plot.match(new RegExp(`<g data-${name.toLowerCase()}-axis-labels[^>]*>(.*?)</g>`))?.[1];
+      assert.match(axis || '', new RegExp(`>${name}</text>`), type);
+      assert.match(axis, />2<\/text>/, type);
+      assert.match(axis, />−2<\/text>/, type);
+    }
+  }
+  const interval = run("topicPlot('interval', 3)");
+  assert.match(interval, /data-x-axis-labels/);
+  assert.doesNotMatch(interval, /data-y-axis-labels/);
+});
+
+test('the map code unlocks all 46 topics without awarding mastery or XP', () => {
+  const run = application({assessmentVersion:4, name:'Pilot', difficulty:'standard', xp:35});
+  assert.equal(run('isUnlocked(46)'), false);
+  assert.equal(run("grantMapAccess(state, '9204')"), false);
+  assert.equal(run('isUnlocked(46)'), false);
+  assert.equal(run("grantMapAccess(state, '9205')"), true);
+  assert.equal(run('levels.every(({id}) => isUnlocked(id))'), true);
+  assert.equal(run('isUnlocked(47)'), false);
+  assert.equal(run('state.xp'), 35);
+  assert.equal(run('state.completed.length'), 0);
+  assert.equal(run('isMastered(46)'), false);
+  assert.equal(run('currentLevelIndex()'), 0);
+  assert.equal(run('activeLevel = levels[45]; nextOpenStage()'), 'theory');
+  assert.equal(run('state.mapAccess = false; isUnlocked(46)'), false);
+});
+
+test('old numbering is archived without erasing identity, XP or map access', () => {
   const run = application({
-    assessmentVersion:3, name:'Pilot', xp:180, completed:[1],
-    progress:{1:{mastery:true, practiceMastery:true},2:{theory:true, training:true, practice:true, practiceMastery:true}},
-    challengeSteps:{1:{practice:5,duel:3},2:{practice:5,duel:2}},
-    duelAttempts:{2:{variant:1}},
+    assessmentVersion:3, name:'Pilot', difficulty:'hard', mapAccess:true, xp:230, completed:[1,2],
+    progress:{1:{theory:true, training:true, practiceMastery:true, mastery:true}},
+    challengeSteps:{1:{practice:2,duel:4}}, duelAttempts:{2:{variant:1}}, sound:false
   });
-  assert.equal(run('state.difficulty'), null);
-  assert.equal(run("chooseDifficulty(state, 'unknown')"), false);
-  assert.equal(run("chooseDifficulty(state, 'standard')"), true);
-  assert.equal(run('state.challengeSteps[2].duel'), 2);
-  assert.equal(run("chooseDifficulty(state, 'hard')"), true);
+  assert.equal(run('state.assessmentVersion'), 4);
+  assert.equal(run('state.name'), 'Pilot');
   assert.equal(run('state.difficulty'), 'hard');
-  assert.equal(run('state.challengeSteps[2]'), undefined);
-  assert.equal(run('state.duelAttempts[2]'), undefined);
-  assert.equal(run('getProgress(2).practice'), true);
-  assert.equal(run('activeLevel = levels[1]; nextOpenStage()'), 'practice');
-  assert.equal(run('state.xp'), 180);
-  assert.equal(run('isMastered(1)'), true);
+  assert.equal(run('state.xp'), 230);
+  assert.equal(run('state.sound'), false);
+  assert.equal(run('state.mapAccess'), true);
+  assert.equal(run('state.legacyRoute.completed.join()'), '1,2');
+  assert.equal(run('state.legacyRoute.progress[1].mastery'), true);
+  assert.equal(run('state.legacyRoute.challengeSteps[1].duel'), 4);
+  assert.equal(run('state.legacyRoute.duelAttempts[2].variant'), 1);
+  assert.equal(run('state.completed.length'), 0);
+  assert.equal(run('Object.keys(state.progress).length + Object.keys(state.challengeSteps).length + Object.keys(state.duelAttempts).length'), 0);
+  assert.equal(run('state.mapAccess = false; isUnlocked(2)'), false);
+});
+
+test('current progress and stage locks survive reloads and rewards are earned once', () => {
+  const run = application({
+    assessmentVersion:4, name:'Pilot', difficulty:'standard', xp:65,
+    progress:{1:{theory:true,training:true,practice:true,practiceMastery:true}},
+    challengeSteps:{1:{practice:5,duel:2}}, duelAttempts:{1:{variant:2}}
+  });
+  assert.equal(run('state.challengeSteps[1].duel'), 2);
+  assert.equal(run('state.duelAttempts[1].variant'), 2);
+  assert.equal(run('isUnlocked(2)'), false);
+  assert.equal(run('activeLevel = levels[0]; nextOpenStage()'), 'duel');
+  assert.equal(run("markStageComplete(state, 1, 'duel')"), true);
+  assert.equal(run('isUnlocked(2)'), true);
   assert.equal(run('isUnlocked(3)'), false);
+  assert.equal(run("markStageComplete(state, 1, 'duel')"), false);
+  assert.equal(run('state.xp'), 115);
+  assert.equal(run('currentLevelIndex()'), 1);
 });
