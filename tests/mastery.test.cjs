@@ -63,16 +63,94 @@ test('every topic has valid workbench examples and distinct practice and duel ta
 test('sample application answers are correct across the 46 topics', () => {
   const run = application();
   const expectedAtSix = [
-    [8],[22],[-6,2],[1,-7],[400],[10,-16],[6,18],['30/3'],[6,15],[12,72],
-    [-5,2],[6,4],[-12,6],[3,4],[6,5],[2,'6/2'],[-12],[-252],[9,512],[-8,18,6],
-    [-24,7],[-24,7,19],[36,-216,252],[2,5],[4,3],[2,3,10],[-12,6],[2,-5],[2,-24],[6,4],
-    [-7,4],[-18,108],[2,6],[9964,36],['-6/2','6/2'],[-6,36],[12,61],[-6,6,7],[-24,216],
-    [3,4],[18,12],[6,6],[11,6],[6,8],[6,10],[10,5]
+    [8],[22],[-6,6],[1,-7],[400],[10,-16],[6,18],['30/3'],[6,15],[12,72],
+    [-5,5],[6,6],[-12,6],[3,6],[6,7],[6,'13/6'],[-12],[-252],[9,10],[-216,18,21],
+    [-24,10],[-48,22,19],[36,-216,252],[5,29],[4,7],[2,4,19],[-12,14],[7,-9],[2,-24],[6,9],
+    [-7,7],[-18,108],[6,7],[9964,36],['-6/2','6/2'],[-6,36],[12,61],[-6,6,7],[-24,216],
+    [6,5],[18,12],[6,6],[11,6],[6,8],[6,10],[10,8]
   ];
   for (const [i,expected] of expectedAtSix.entries()) {
     const actual = Array.from(run(`levels[${i}].application(6).fields.map(([,value]) => value)`));
     assert.deepEqual(actual, expected, `topic ${i+1}`);
   }
+});
+
+test('changed parameters in each topic change the answer, including in worked examples', () => {
+  const run = application();
+  run(`for (const level of levels) for (const family of ['model','application']) {
+    const answers = Array.from({length:18}, (_,i) => answerKey(level[family](i+2).fields));
+    if (new Set(answers).size !== answers.length) throw Error(level.id + ' ' + family);
+  }`);
+});
+
+test('every hologram explains at least two distinct steps and includes a calculation', () => {
+  const run = application();
+  run(`for (const level of levels) for (const n of [2,3,4,5]) {
+    const {steps,fields} = workedExample(level,n);
+    const text = steps.map(step => Array.isArray(step) ? step[0] : step);
+    if (steps.length < 2 || new Set(text).size !== steps.length || !text.every(Boolean)
+        || !steps.some(step => Array.isArray(step) && step[1]) || !fields.length) throw Error(level.title);
+  }`);
+  assert.match(run("topicPlot('coordinates', 3)"), /точка \(3; 5\)/);
+  assert.match(run("topicPlot('linear', 3)"), /точка \(3; 7\)/);
+  assert.match(run("topicPlot('powers', 3)"), /точка \(−3; −27\)/);
+});
+
+test('no prompt or correct answer repeats across the practice, duel and replay variants of a topic', () => {
+  const run = application();
+  run(`for (const level of levels) for (const mode of Object.keys(DIFFICULTIES)) {
+    const prompts = new Set(), answers = new Set();
+    for (const stage of ['practice','duel']) for (let variant = 0; variant < QUESTION_VARIANTS; variant++) {
+      const questions = buildQuestions(level.id,stage,variant,mode);
+      for (const task of questions) {
+        const fields = task.fields || task.choices[task.correct].split('; ').map(value => ['',value.split(': ').at(-1)]);
+        const answer = answerKey(fields);
+        if (prompts.has(task.prompt) || answers.has(answer)) throw Error(level.id + ' ' + mode + ': ' + task.prompt);
+        prompts.add(task.prompt);
+        answers.add(answer);
+      }
+    }
+    if (prompts.size !== QUESTION_VARIANTS*(DIFFICULTIES[mode].practice+DIFFICULTIES[mode].duel)) {
+      throw Error('Wrong question count: ' + level.id + ' ' + mode);
+    }
+  }`);
+  assert.equal(run("answerKey([['x','-2/-4']])"), run("answerKey([['y','0,5']])"));
+});
+
+test('updating the question bank keeps progress but retires stale failure reviews', () => {
+  const run = application({
+    assessmentVersion:4, name:'Pilot', difficulty:'standard', xp:65,
+    progress:{1:{theory:true,training:true,practice:true,practiceMastery:true}},
+    challengeSteps:{1:{practice:5,duel:0},2:{practice:2}},
+    duelAttempts:{1:{variant:2,failedRound:1},2:{variant:3}}
+  });
+  assert.equal(run('state.xp'),65);
+  assert.equal(run('state.progress[1].practiceMastery'),true);
+  assert.equal(run('state.challengeSteps[2].practice'),2);
+  assert.equal(run('state.challengeSteps[1].duel'),1);
+  assert.equal(run('state.duelAttempts[1].failedRound'),undefined);
+  assert.equal(run('state.duelAttempts[1].variant'),3);
+  assert.equal(run('state.duelAttempts[2].variant'),3);
+  assert.equal(run('state.questionVersion === QUESTION_VERSION'),true);
+});
+
+test('retrying a saved duel changes the task at the failed round, not earlier progress', () => {
+  const run = application({
+    assessmentVersion:4,questionVersion:2,name:'Pilot',difficulty:'standard',xp:65,
+    progress:{1:{theory:true,training:true,practice:true,practiceMastery:true}},
+    challengeSteps:{1:{practice:5,duel:0}},
+    duelAttempts:{1:{variant:1,failedRound:2}}
+  });
+  assert.equal(run('state.duelAttempts[1].failedRound'),2);
+  const oldPrompt = run("buildQuestions(1,'duel',1)[2].prompt");
+  run('resumeSavedDuel(state,1,1,2)');
+  assert.equal(run('state.challengeSteps[1].duel'),2);
+  assert.equal(run('state.challengeSteps[1].practice'),5);
+  assert.equal(run('state.duelAttempts[1].failedRound'),undefined);
+  assert.equal(run('state.duelAttempts[1].variant'),2);
+  assert.notEqual(run("buildQuestions(1,'duel',state.duelAttempts[1].variant)[2].prompt"),oldPrompt);
+  assert.equal(run('state.xp'),65);
+  assert.equal(run('isUnlocked(2)'),false);
 });
 
 test('exact numeric checking accepts equivalent fractions and rejects invalid values', () => {
@@ -99,6 +177,24 @@ test('math rendering stacks numbers and expressions and escapes surrounding text
   assert.equal(run('levels[0].model(3).steps.length'), 3);
 });
 
+test('course content uses superscripts instead of carets, including inside fractions', () => {
+  const run = application();
+  assert.equal(run("powerText('x',12)"), 'x¹²');
+  assert.equal(run("powerText('a',103)"), 'a¹⁰³');
+  run(`for (const level of levels) {
+    const content = [level.title,level.formula,level.theory,level.tip];
+    for (const n of [2,3,12,25]) {
+      for (const task of [level.model(n),level.application(n)]) {
+        content.push(task.prompt,task.solution,...(task.steps || []).flat());
+      }
+    }
+    if (content.some(text => text.includes(String.fromCharCode(94)))) throw Error(level.title);
+  }`);
+  const fractions = run('renderMath(levels[18].application(12).prompt)');
+  assert.match(fractions, /числитель a¹² · a⁵, знаменатель a²/);
+  assert.match(fractions, /числитель a²⁸, знаменатель a¹²/);
+});
+
 test('separate numerator and denominator fields validate whole numbers and a nonzero denominator', () => {
   const run = application();
   run(`function sampleField(top, bottom, single = null) {
@@ -118,13 +214,13 @@ test('separate numerator and denominator fields validate whole numbers and a non
 
 test('coordinate plots label both axes and their positive and negative ticks', () => {
   const run = application();
-  for (const type of ['direct', 'piecewise', 'powers', 'equationGraph', 'systemGraph', 'regions']) {
+  for (const type of ['coordinates', 'linear', 'direct', 'piecewise', 'powers', 'equationGraph', 'systemGraph', 'regions']) {
     const plot = run(`topicPlot('${type}', 3)`);
     for (const name of ['X','Y']) {
       const axis = plot.match(new RegExp(`<g data-${name.toLowerCase()}-axis-labels[^>]*>(.*?)</g>`))?.[1];
       assert.match(axis || '', new RegExp(`>${name}</text>`), type);
-      assert.match(axis, />2<\/text>/, type);
-      assert.match(axis, />−2<\/text>/, type);
+      assert.match(axis, />[1-9]\d*<\/text>/, type);
+      assert.match(axis, />−[1-9]\d*<\/text>/, type);
     }
   }
   const interval = run("topicPlot('interval', 3)");
