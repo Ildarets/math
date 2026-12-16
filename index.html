@@ -234,7 +234,7 @@
       background: linear-gradient(112deg, rgba(8, 30, 45, .98), rgba(20, 16, 33, .92));
       box-shadow: var(--shadow);
     }
-    .command-band::before, .hud-panel::before, .mission-panel::before {
+    .command-band::before, .hud-panel::before {
       content: "";
       position: absolute;
       inset: 8px;
@@ -329,24 +329,17 @@
     .mission-overlay {
       position: fixed;
       inset: 0;
+      height: 100dvh;
       z-index: 30;
       display: grid;
-      place-items: center;
-      padding: 24px;
-      background: rgba(1, 5, 9, .84);
-      backdrop-filter: blur(12px);
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      background: #07121d;
     }
     .mission-panel {
-      position: relative;
-      width: min(1120px, 100%);
-      height: min(820px, calc(100vh - 48px));
       overflow: hidden;
       display: grid;
-      grid-template-rows: auto auto 1fr;
-      border: 1px solid rgba(103, 220, 255, .52);
-      border-radius: var(--radius);
-      background: #07121d;
-      box-shadow: 0 28px 100px rgba(0,0,0,.68), 0 0 48px rgba(103,220,255,.1);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
     .mission-head { display: flex; align-items: center; gap: 18px; padding: 22px 26px 18px; border-bottom: 1px solid var(--line); }
     .mission-num { width: 48px; height: 48px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--cyan); color: var(--gold); font-weight: 900; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); background: #0d2638; }
@@ -360,10 +353,10 @@
     .tab-btn.active { color: var(--gold); }
     .tab-btn.active::after { background: var(--gold); box-shadow: 0 0 12px rgba(255,216,90,.5); }
     .tab-btn.locked { cursor: not-allowed; opacity: .38; }
-    .mission-body { overflow-y: auto; padding: 26px; }
+    .mission-body { overflow-y: auto; overscroll-behavior-y: contain; padding: 26px; }
     .tab-panel { display: none; animation: fadeIn .28s ease both; }
     .tab-panel.active { display: block; }
-    .lesson-grid { display: grid; grid-template-columns: minmax(300px, .92fr) minmax(340px, 1.08fr); gap: 22px; align-items: start; }
+    .lesson-grid { display: grid; grid-template-columns: minmax(300px, .92fr) minmax(340px, 1.08fr); gap: 22px; align-items: start; max-width: 1600px; margin-inline: auto; }
     .holo-card { position: relative; padding: 22px; border: 1px solid var(--line); background: rgba(10, 32, 48, .62); }
     .holo-card h3 { margin: 0 0 12px; color: var(--gold); }
     .holo-card p { color: #bfd0d9; line-height: 1.65; }
@@ -492,8 +485,6 @@
       .command-band { grid-template-columns: 1fr; padding: 28px; }
       .mission-orbit { min-height: 180px; }
       .galaxy-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .mission-overlay { padding: 0; }
-      .mission-panel { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
       .mission-head { padding: 14px 16px; }
       .mission-title h2 { font-size: 18px; }
       .tabs { padding: 0 8px; }
