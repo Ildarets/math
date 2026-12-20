@@ -121,6 +121,18 @@
       background: rgba(4, 13, 22, .86);
     }
     .name-field input::placeholder { color: #8297a5; }
+    .onboarding-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
+    .account-dialog { max-width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); width: 100%; margin: auto; overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #0b1721; color: var(--ink); }
+    .account-dialog::backdrop { background: rgba(0,0,0,.78); }
+    .account-dialog .btn:hover { transform: none; }
+    .account-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 16px; }
+    .account-head h2 { margin: 0; font-size: 21px; }
+    .account-form { display: grid; gap: 12px; }
+    .account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .account-message { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .account-message[data-error] { color: #ffc4c4; }
+    .account-email { overflow-wrap: anywhere; }
+    .account-sync-note { grid-column: 1 / -1; margin: 0; color: var(--gold); font-size: 13px; text-align: center; }
     .difficulty-field { min-width: 0; padding: 0; margin: 0; border: 0; }
     .difficulty-field legend { margin-bottom: 7px; padding: 0; color: var(--cyan-hot); font-weight: 700; }
     .difficulty-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -546,9 +558,12 @@
       <h1>Математический рубеж</h1>
       <p>Алгебра за 7 класс по учебнику Макарычева и соавторов: от рациональных чисел до систем линейных неравенств.</p>
       <form class="name-form" id="nameForm">
-        <label class="name-field"><span>Имя игрока</span><input id="playerNameInput" maxlength="24" autocomplete="name" placeholder="Позывной исследователя" required></label>
+        <label class="name-field"><span>Имя игрока</span><input id="playerNameInput" maxlength="24" autocomplete="nickname" placeholder="Позывной исследователя" required></label>
         <fieldset class="difficulty-field"><legend>Уровень сложности</legend><div class="difficulty-options" id="difficultyOptions"></div></fieldset>
-        <button class="btn primary" id="registerButton" type="submit">Начать экспедицию</button>
+        <div class="onboarding-actions">
+          <button class="btn" id="onboardingAccount" data-open-account type="button">Войти или зарегистрироваться</button>
+          <button class="btn primary" id="registerButton" type="submit">Начать как гость</button>
+        </div>
       </form>
     </div>
   </section>
@@ -566,8 +581,10 @@
       <div class="top-actions">
         <div class="profile-chip"><strong id="playerName">—</strong><small id="playerRank">Курсант</small></div>
         <button class="btn icon" id="soundToggle" title="Звук" aria-label="Включить или выключить звук">♪</button>
+        <button class="btn" data-open-account type="button">Аккаунт</button>
         <button class="btn danger" id="resetButton">Сброс</button>
       </div>
+      <p class="account-sync-note" id="accountSyncNote" role="status" hidden></p>
     </header>
 
     <div class="shell">
@@ -662,6 +679,37 @@
   <div class="confirm-modal" id="confirmModal" hidden>
     <div class="confirm-box"><h3>Сбросить маршрут?</h3><p>Имя, очки Силы и все открытые системы будут удалены с этого устройства.</p><div class="confirm-actions"><button class="btn" id="cancelReset">Отмена</button><button class="btn danger" id="confirmReset">Сбросить</button></div></div>
   </div>
+  <dialog class="account-dialog" id="accountDialog" aria-labelledby="accountHeading">
+    <div class="account-head">
+      <h2 id="accountHeading">Аккаунт</h2>
+      <button class="btn icon" id="closeAccount" type="button" aria-label="Закрыть аккаунт">×</button>
+    </div>
+    <form class="account-form" id="accountEmailForm" hidden>
+      <label class="name-field"><span>Электронная почта</span><input id="accountEmail" type="email" maxlength="254" autocomplete="email" required></label>
+      <div class="account-actions">
+        <button class="btn primary" type="submit" value="login">Получить код для входа</button>
+        <button class="btn" type="submit" value="register">Создать аккаунт</button>
+      </div>
+    </form>
+    <form class="account-form" id="accountCodeForm" hidden>
+      <p class="account-email" id="accountCodeDestination"></p>
+      <label class="name-field"><span>Код из письма</span><input id="accountCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required></label>
+      <div class="account-actions">
+        <button class="btn primary" type="submit">Подтвердить</button>
+        <button class="btn" id="changeAccountEmail" type="button">Изменить почту</button>
+      </div>
+    </form>
+    <div id="accountProfile" hidden>
+      <p class="account-email" id="accountIdentity"></p>
+      <p class="account-message" id="accountProgressStatus" role="status"></p>
+      <div class="account-actions">
+        <button class="btn" id="syncAccount" type="button">Повторить сохранение</button>
+        <button class="btn" id="loadCloudProgress" type="button" hidden>Загрузить облачный прогресс</button>
+        <button class="btn" id="signOutAccount" type="button">Выйти</button>
+      </div>
+    </div>
+    <p class="account-message" id="accountMessage" role="status"></p>
+  </dialog>
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
 
   <script>
@@ -1083,6 +1131,8 @@
 
     const defaultState = () => ({ name:'', difficulty:null, xp:0, completed:[], progress:{}, challengeSteps:{}, duelAttempts:{}, replayVariants:{}, legacyRoute:null, mapAccess:false, sound:true, assessmentVersion:ASSESSMENT_VERSION, questionVersion:QUESTION_VERSION });
     let state = loadState();
+    let account = null, accountClient = null, makeProgressSync = null;
+    let accountReady, accountBusy = false, codeEmail = '';
     let activeLevel = null;
     let challengeReplays = {};
     let audioCtx = null;
@@ -1090,9 +1140,9 @@
     const $ = (s, root=document) => root.querySelector(s);
     const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 
-    function loadState() {
+    function loadState(source) {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const saved = source ?? JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         const loaded = {...defaultState(), ...saved};
         if (saved.assessmentVersion !== ASSESSMENT_VERSION) {
           const {completed, progress, challengeSteps, duelAttempts} = loaded;
@@ -1112,7 +1162,10 @@
         return loaded;
       } catch { return defaultState(); }
     }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function saveState() {
+      if (account) void account.sync.enqueue(state);
+      else localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    }
     function getProgress(id) { return state.progress[id] || {}; }
     function isMastered(id) { return getProgress(id).mastery === true; }
     function currentLevelIndex() {
@@ -1149,7 +1202,8 @@
 
     function showRegistration() {
       $('#playerNameInput').value = state.name;
-      $('#registerButton').textContent = state.name ? 'Продолжить экспедицию' : 'Начать экспедицию';
+      $('#registerButton').textContent = account ? 'Начать экспедицию' : state.name ? 'Продолжить как гость' : 'Начать как гость';
+      $('#onboardingAccount').textContent = account ? 'Аккаунт' : 'Войти или зарегистрироваться';
       $('#difficultyOptions').innerHTML = Object.entries(DIFFICULTIES).map(([key, mode]) => {
         const rounds = {1:'1 раунд', 3:'3 раунда', 4:'4 раунда'};
         const practice = mode.practice === 2 ? '2 задачи' : '5 задач';
@@ -1167,6 +1221,8 @@
       bindGlobalEvents();
       if (state.name && state.difficulty) { saveState(); showApp(); }
       else showRegistration();
+      bindAccountEvents();
+      accountReady = startAccountService();
     }
 
     function bindGlobalEvents() {
@@ -1186,13 +1242,185 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#missionOverlay').hidden) closeMission(); });
       $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
       $('#soundToggle').addEventListener('click', () => { state.sound = !state.sound; saveState(); renderHUD(); if (state.sound) playSound('click'); });
-      $('#resetButton').addEventListener('click', () => $('#confirmModal').hidden = false);
+      $('#resetButton').addEventListener('click', () => {
+        $('#confirmModal p').textContent = account
+          ? 'Имя игрока, очки Силы и открытые системы будут сброшены в этом аккаунте.'
+          : 'Имя, очки Силы и все открытые системы будут удалены с этого устройства.';
+        $('#confirmModal').hidden = false;
+      });
       $('#cancelReset').addEventListener('click', () => $('#confirmModal').hidden = true);
-      $('#confirmReset').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); });
+      $('#confirmReset').addEventListener('click', () => {
+        $('#confirmModal').hidden = true;
+        if (!account) { localStorage.removeItem(STORAGE_KEY); location.reload(); return; }
+        state = defaultState(); saveState(); renderPlayer();
+      });
     }
 
     function showApp() {
       $('#onboarding').hidden = true; $('#app').hidden = false; renderAll();
+    }
+
+    function renderPlayer() {
+      if (activeLevel) closeMission();
+      $('#confirmModal').hidden = true;
+      if (state.name && state.difficulty) {
+        showApp();
+        switchView('dashboard');
+      } else {
+        $('#app').hidden = true;
+        $('#onboarding').hidden = false;
+        showRegistration();
+      }
+    }
+
+    const accountCacheKey = id => `${STORAGE_KEY}:account:${id}`;
+    const syncMessages = {
+      saving:'Сохраняем прогресс…',
+      saved:'Прогресс сохранён в аккаунте.',
+      offline:'Нет синхронизации. Изменения сохранены в этом браузере.',
+      conflict:'На другом устройстве есть более свежий прогресс. Он не перезаписан.'
+    };
+
+    function setSyncStatus(entry,status) {
+      if (account !== entry) return;
+      entry.status = status;
+      $('#accountProgressStatus').textContent = syncMessages[status];
+      $('#loadCloudProgress').hidden = status !== 'conflict';
+      $('#syncAccount').hidden = status !== 'offline';
+      const note = $('#accountSyncNote');
+      note.hidden = status !== 'offline' && status !== 'conflict';
+      note.textContent = note.hidden ? '' : syncMessages[status];
+    }
+
+    async function activateAccount(user, fromCloud = false) {
+      const key = accountCacheKey(user.id);
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
+      let remote, status = 'saved';
+      try { remote = await accountClient.read(user.id); }
+      catch (error) { if (fromCloud || !cached) throw error; status = 'offline'; }
+      const initial = !fromCloud && (cached?.pending || status === 'offline')
+        ? cached : {revision:remote?.revision ?? 0, progress:remote?.payload ?? {}, pending:false};
+      const entry = {user};
+      const persist = snapshot => localStorage.setItem(key,JSON.stringify(snapshot));
+      entry.sync = makeProgressSync(accountClient,user.id,initial,persist,next => setSyncStatus(entry,next));
+      persist(initial);
+      if (activeLevel) closeMission();
+      account = entry;
+      state = loadState(initial.progress);
+      setSyncStatus(entry,status);
+      renderPlayer();
+      if (initial.pending) void entry.sync.flush();
+    }
+
+    function activateGuest() {
+      if (activeLevel) closeMission();
+      account = null;
+      state = loadState();
+      $('#accountSyncNote').hidden = true;
+      renderPlayer();
+    }
+
+    async function startAccountService() {
+      if (!['https:','http:'].includes(location.protocol)) return;
+      try {
+        const module = await import(new URL('./account-client.js',location.href).href);
+        if (!module.configured) return;
+        accountClient = module.createAccountClient();
+        makeProgressSync = module.createProgressSync;
+        const user = await accountClient.currentUser();
+        if (user) await activateAccount(user);
+      } catch {}
+      accountClient?.onAccountChange(user => {
+        if (accountBusy || user?.id === account?.user.id) return;
+        if (!user) { activateGuest(); updateAccountDialog(); return; }
+        void accountAction(async () => { await activateAccount(user); updateAccountDialog(); });
+      });
+    }
+
+    function accountMessage(message = '', error = false) {
+      const output = $('#accountMessage');
+      output.textContent = message;
+      output.toggleAttribute('data-error',error);
+    }
+
+    function updateAccountDialog(step = 'email') {
+      $('#accountProfile').hidden = !account;
+      $('#accountEmailForm').hidden = !!account || !accountClient || step === 'code';
+      $('#accountCodeForm').hidden = !!account || !accountClient || step !== 'code';
+      if (account) {
+        $('#accountIdentity').textContent = account.user.email || 'Вы вошли в аккаунт.';
+        setSyncStatus(account,account.status);
+      } else if (!accountClient) accountMessage('Онлайн-аккаунты пока не подключены. Можно продолжить как гость.');
+    }
+
+    async function accountAction(action, errorMessage = 'Не удалось подключиться. Попробуй ещё раз.') {
+      if (accountBusy) return;
+      accountBusy = true;
+      const buttons = $$('#accountDialog button:not(#closeAccount)');
+      buttons.forEach(button => { button.disabled = true; });
+      accountMessage();
+      try { await action(); }
+      catch { accountMessage(errorMessage,true); }
+      finally {
+        accountBusy = false;
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+
+    function bindAccountEvents() {
+      const dialog = $('#accountDialog');
+      $$('[data-open-account]').forEach(button => button.addEventListener('click',async () => {
+        if (!dialog.open) dialog.showModal();
+        accountMessage('Подключаемся…');
+        await accountReady;
+        accountMessage();
+        updateAccountDialog();
+      }));
+      $('#closeAccount').addEventListener('click',() => dialog.close());
+      $('#changeAccountEmail').addEventListener('click',() => {
+        accountMessage(); updateAccountDialog(); $('#accountEmail').focus();
+      });
+      $('#accountEmailForm').addEventListener('submit',event => {
+        event.preventDefault();
+        const email = $('#accountEmail').value.trim();
+        void accountAction(async () => {
+          await accountClient.requestCode(email,event.submitter?.value === 'register');
+          codeEmail = email;
+          $('#accountCodeDestination').textContent = email;
+          $('#accountCode').value = '';
+          updateAccountDialog('code');
+          $('#accountCode').focus();
+        }, 'Не удалось отправить код. Проверь адрес, при первом входе выбери «Создать аккаунт» и попробуй ещё раз чуть позже.');
+      });
+      $('#accountCodeForm').addEventListener('submit',event => {
+        event.preventDefault();
+        void accountAction(async () => {
+          const user = await accountClient.verifyCode(codeEmail,$('#accountCode').value.trim());
+          await activateAccount(user);
+          $('#accountCode').value = '';
+          codeEmail = '';
+          updateAccountDialog();
+          dialog.close();
+        }, 'Не удалось войти. Проверь код и подключение или запроси новый код.');
+      });
+      $('#syncAccount').addEventListener('click',() => { void account?.sync.flush(); });
+      $('#loadCloudProgress').addEventListener('click',() => {
+        if (!account || !window.confirm('Заменить несинхронизированные изменения сохранением из облака?')) return;
+        void accountAction(() => activateAccount(account.user,true));
+      });
+      $('#signOutAccount').addEventListener('click',() => {
+        if (!account) return;
+        void accountAction(async () => {
+          await account.sync.flush();
+          await accountClient.signOut();
+          activateGuest();
+          $('#accountEmail').value = '';
+          updateAccountDialog();
+          dialog.close();
+        });
+      });
+      addEventListener('online',() => { void account?.sync.flush(); });
     }
 
     function switchView(view) {
