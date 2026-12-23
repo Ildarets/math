@@ -28,6 +28,34 @@ test('the textbook route contains 46 ordered topics in six chapters', () => {
   assert.equal(run('badges.at(-1).at'), 46);
 });
 
+test('the 8th grade route contains 35 ordered topics with working generators', () => {
+  const run = application();
+  run("setCourse('8'); badges = buildBadges();");
+  assert.equal(run('levels.length'), 35);
+  assert.equal(run('chapters.map(({end},i) => end - (chapters[i-1]?.end || 0)).join()'), '6,5,5,6,6,7');
+  assert.equal(run('levels.every((level,i) => level.id === i + 1 && level.theory && level.formula && level.tip)'), true);
+  assert.match(run('levels[0].title'), /^Квадратный корень$/);
+  assert.match(run('levels[21].title'), /^Квадратное уравнение$/);
+  assert.match(run('levels[34].title'), /^Итоговый маршрут 8 класса$/);
+  assert.equal(run('badges.at(-1).at'), 35);
+  run(`for (const level of levels) {
+    for (const n of [2,3,4,5]) {
+      for (const example of [level.model(n), level.application(n)]) {
+        if (!example.prompt || !example.solution || !example.fields.every(([label,value]) => label && parseChallengeNumber(value))) {
+          throw Error('Invalid 8th grade example: ' + level.id);
+        }
+      }
+    }
+    for (const mode of Object.keys(DIFFICULTIES)) {
+      const practice = buildQuestions(level.id,'practice',0,mode);
+      const duel = buildQuestions(level.id,'duel',0,mode);
+      if (practice.length !== DIFFICULTIES[mode].practice || duel.length !== DIFFICULTIES[mode].duel) {
+        throw Error('Invalid 8th grade question count: ' + level.id + ' ' + mode);
+      }
+    }
+  }`);
+});
+
 test('every topic has valid workbench examples and distinct practice and duel tasks in all modes', () => {
   const run = application();
   run(`for (const level of levels) {
