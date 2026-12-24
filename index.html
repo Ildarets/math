@@ -406,6 +406,8 @@
     .example-model .model-answers { display: flex; flex-wrap: wrap; gap: 8px; color: var(--gold); }
     .example-model .model-answers > span { padding: 5px 9px; border: 1px solid var(--line); overflow-wrap: anywhere; min-width: 0; }
     .viz-stage .example-model svg { display: block; width: 100%; height: auto; max-height: 230px; overflow: hidden; background: rgba(5,17,26,.75); }
+    .topic-visual { width: 100%; padding: 10px 0 0; }
+    .topic-visual svg { display: block; width: 100%; height: auto; max-height: 190px; overflow: hidden; background: rgba(5,17,26,.75); border: 1px solid var(--line); border-radius: var(--radius); }
     .mentor-line { display: grid; grid-template-columns: 46px 1fr; gap: 12px; margin-top: 18px; padding: 14px; background: rgba(255,216,90,.06); border: 1px solid rgba(255,216,90,.18); }
     .mentor-avatar { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #193448; color: var(--gold); border: 1px solid rgba(255,216,90,.4); font-weight: 900; }
     .mentor-line p { margin: 0; color: #e5dfc0; font-size: 14px; line-height: 1.5; }
@@ -1320,6 +1322,15 @@
         ]),
         n => exercise(`Найди наибольшее целое решение системы x ≥ ${n} и x < ${n+5}.`, n+4, `Подходят ${n}, ${n+1}, ${n+2}, ${n+3}, ${n+4}; наибольшее ${n+4}.`))
     ];
+
+    const curriculum8Visuals = [
+      'squareRoot','rootProduct','irrational','powerLadder','scientific','powerRules',
+      'fraction','domain','fractionAdd','fractionMultiply','linear','direct','parallel',
+      'inverse','powers','equationGraph','inequality','interval','regions','absolute',
+      'systemGraph','quadratic','factor','discriminant','roots','vieta','biquadratic',
+      'rationalEquation','wordQuadratic','parabola','percent','average','motion','work','final'
+    ];
+    curriculum8.forEach((topic,index) => { topic[6] = curriculum8Visuals[index]; });
 
     const courseCatalog = {
       '7': {label:'7 класс', subject:'Алгебра', description:'от рациональных чисел до систем линейных неравенств', chapters:chapters7, curriculum:curriculum7},
@@ -2290,6 +2301,113 @@
 
     function topicPlot(type,n) {
       if (type === 'example') return '';
+      const visualCard = (label, body, caption = label) =>
+        `<div class="topic-visual" role="img" aria-label="${escapeTask(label)}"><svg viewBox="0 0 480 150" preserveAspectRatio="xMidYMid meet"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill="#ffd85a"/></marker></defs>${body}</svg><p class="answer-format">${escapeTask(caption)}</p></div>`;
+      const box = (x,y,w,h,text,color='#67dcff') =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#0b2232" stroke="${color}" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2+6}" text-anchor="middle" fill="#eaf8ff" font-size="18">${escapeTask(text)}</text>`;
+      const arrow = (x1,y1,x2,y2,color='#ffd85a') =>
+        `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${color}" stroke-width="3" marker-end="url(#arrow)"/>`;
+      if (type === 'squareRoot') {
+        return visualCard(`Квадратный корень: √(${n}²) = ${n}`,
+          `<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill="#ffd85a"/></marker></defs>
+          <line x1="40" y1="92" x2="440" y2="92" stroke="#7696aa" stroke-width="3"/>
+          <line x1="130" y1="78" x2="130" y2="106" stroke="#67dcff" stroke-width="3"/><line x1="350" y1="78" x2="350" y2="106" stroke="#67dcff" stroke-width="3"/>
+          <circle cx="130" cy="92" r="8" fill="#65e6a4"/><circle cx="350" cy="92" r="8" fill="#ffd85a"/>
+          <text x="130" y="62" text-anchor="middle" fill="#65e6a4" font-size="16">${n}</text><text x="350" y="62" text-anchor="middle" fill="#ffd85a" font-size="16">${n+1}</text>
+          ${arrow(145,45,325,45)}<text x="240" y="35" text-anchor="middle" fill="#cbdde9" font-size="15">√(${n*n+n}) лежит между</text>`);
+      }
+      if (type === 'rootProduct') {
+        return visualCard('Вынос полного квадрата из-под корня',
+          `${box(30,44,120,62,'4','#ffd85a')}${box(180,44,120,62,`${n*n}`,'#67dcff')}${arrow(155,75,175,75)}${arrow(305,75,350,75)}${box(350,44,100,62,`${2*n}`,'#65e6a4')}`,
+          `√(4 · ${n*n}) = 2 · ${n} = ${2*n}`);
+      }
+      if (type === 'irrational') {
+        return visualCard(`Иррациональное число между ${n} и ${n+1}`,
+          `<line x1="45" y1="88" x2="435" y2="88" stroke="#7696aa" stroke-width="3"/>
+          <circle cx="120" cy="88" r="7" fill="#65e6a4"/><circle cx="255" cy="88" r="8" fill="#ffd85a"/><circle cx="370" cy="88" r="7" fill="#65e6a4"/>
+          <text x="120" y="62" text-anchor="middle" fill="#65e6a4" font-size="17">${n}</text><text x="255" y="62" text-anchor="middle" fill="#ffd85a" font-size="17">√(${n*n+n})</text><text x="370" y="62" text-anchor="middle" fill="#65e6a4" font-size="17">${n+1}</text>`);
+      }
+      if (type === 'powerLadder') {
+        return visualCard('Отрицательная степень превращается в обратную',
+          `${box(35,48,150,55,`${n}⁻²`,'#67dcff')}${arrow(195,75,275,75)}${box(290,48,150,55,`1/${n*n}`,'#65e6a4')}`);
+      }
+      if (type === 'scientific') {
+        return visualCard('Стандартный вид: сдвиг запятой задаёт показатель',
+          `<text x="40" y="78" fill="#eaf8ff" font-size="25">${n*1000}</text>${arrow(190,72,280,72)}<text x="300" y="78" fill="#ffd85a" font-size="25">${n} · 10³</text>`);
+      }
+      if (type === 'powerRules') {
+        return visualCard('При умножении степеней показатели складываются',
+          `${box(30,48,130,55,`a${n}`,'#67dcff')}${box(175,48,90,55,'· a³','#ffd85a')}${arrow(275,75,325,75)}${box(340,48,110,55,`a${n+3}`,'#65e6a4')}`);
+      }
+      if (type === 'fraction' || type === 'fractionAdd' || type === 'fractionMultiply') {
+        const title = type === 'fraction' ? 'Сокращение общей части' : type === 'fractionAdd' ? 'Сложение дробей с общим знаменателем' : 'Перемножение дробей';
+        const left = type === 'fraction' ? `${n}x/${n}` : type === 'fractionAdd' ? `${n}x/5 + 2x/5` : `4x/${n} · ${n}/2`;
+        const right = type === 'fraction' ? 'x' : type === 'fractionAdd' ? `${n+2}x/5` : '2x';
+        return visualCard(title, `${box(35,48,170,55,left,'#67dcff')}${arrow(220,75,285,75)}${box(305,48,140,55,right,'#65e6a4')}`);
+      }
+      if (type === 'domain') {
+        return visualCard(`ОДЗ: x ≠ ${n}`,
+          `<line x1="45" y1="88" x2="435" y2="88" stroke="#7696aa" stroke-width="3"/><circle cx="240" cy="88" r="9" fill="#06121e" stroke="#ff897b" stroke-width="3"/><line x1="240" y1="55" x2="240" y2="120" stroke="#ff897b" stroke-width="2"/><text x="240" y="40" text-anchor="middle" fill="#ff897b" font-size="17">${n}</text>`);
+      }
+      if (type === 'parallel') {
+        return visualCard('Параллельные прямые имеют одинаковый наклон',
+          `<line x1="45" y1="120" x2="435" y2="38" stroke="#67dcff" stroke-width="4"/><line x1="45" y1="142" x2="435" y2="60" stroke="#ffd85a" stroke-width="4"/><text x="240" y="25" text-anchor="middle" fill="#cbdde9" font-size="16">k₁ = k₂ = ${n}</text>`);
+      }
+      if (type === 'inverse') {
+        return visualCard(`Обратная пропорциональность: y = ${2*n}/x`,
+          `<path d="M55 120 C95 120 105 55 225 45 C345 35 360 115 425 120" fill="none" stroke="#67dcff" stroke-width="3"/><path d="M55 35 C115 35 125 112 245 120 C360 128 385 40 425 35" fill="none" stroke="#ffd85a" stroke-width="3"/><circle cx="300" cy="68" r="6" fill="#65e6a4"/>`);
+      }
+      if (type === 'inequality' || type === 'absolute') {
+        const isAbs = type === 'absolute';
+        return visualCard(isAbs ? `Модуль: |x| ≤ ${n}` : `Линейное неравенство: x > ${n}`,
+          `<line x1="45" y1="88" x2="435" y2="88" stroke="#7696aa" stroke-width="3"/>
+          ${isAbs ? `<line x1="130" y1="88" x2="350" y2="88" stroke="#65e6a4" stroke-width="9"/><circle cx="130" cy="88" r="8" fill="#65e6a4"/><circle cx="350" cy="88" r="8" fill="#65e6a4"/>` : `<line x1="240" y1="88" x2="425" y2="88" stroke="#65e6a4" stroke-width="9"/><circle cx="240" cy="88" r="8" fill="#06121e" stroke="#65e6a4" stroke-width="3"/>`}`);
+      }
+      if (type === 'quadratic' || type === 'parabola') {
+        const shifted = type === 'parabola';
+        return visualCard(shifted ? `Парабола y = (x − ${n})² − 4` : `Квадратное уравнение с корнями ${n} и ${n+1}`,
+          `<path d="M55 130 Q240 ${shifted ? 18 : 45} 425 130" fill="none" stroke="#67dcff" stroke-width="4"/><circle cx="${shifted ? 240 : 180}" cy="${shifted ? 112 : 88}" r="7" fill="#ffd85a"/><circle cx="${shifted ? 240 : 300}" cy="${shifted ? 112 : 88}" r="7" fill="#65e6a4"/><line x1="45" y1="130" x2="435" y2="130" stroke="#7696aa" stroke-width="2"/>`);
+      }
+      if (type === 'factor' || type === 'roots') {
+        return visualCard(type === 'factor' ? 'Разложение показывает корни' : 'Формула корней выбирает две точки',
+          `${box(25,48,120,55,`(x − ${n})`,'#67dcff')}${box(165,48,120,55,`(x − ${n+1})`,'#ffd85a')}${arrow(300,75,355,75)}${box(370,48,80,55,`${n}, ${n+1}`,'#65e6a4')}`);
+      }
+      if (type === 'discriminant') {
+        return visualCard('Дискриминант определяет количество корней',
+          `${box(25,48,120,55,'D > 0: 2','#65e6a4')}${box(180,48,120,55,'D = 0: 1','#ffd85a')}${box(335,48,120,55,'D < 0: 0','#ff897b')}`);
+      }
+      if (type === 'vieta') {
+        return visualCard(`Теорема Виета: корни ${n} и ${n+1}`,
+          `${box(40,48,100,55,`${n}`,'#67dcff')}${box(190,48,100,55,`${n+1}`,'#ffd85a')}${arrow(145,75,185,75)}${arrow(295,75,335,75)}${box(345,48,100,55,`Σ=${2*n+1}`,'#65e6a4')}`);
+      }
+      if (type === 'biquadratic') {
+        return visualCard('Замена t = x² упрощает биквадратное уравнение',
+          `${box(30,48,120,55,'x⁴ + px² + q','#67dcff')}${arrow(160,75,215,75)}${box(230,48,90,55,'t² + pt + q','#ffd85a')}${arrow(330,75,380,75)}${box(395,48,55,55,'x','#65e6a4')}`);
+      }
+      if (type === 'rationalEquation') {
+        return visualCard('Рациональное уравнение: ОДЗ → общий знаменатель → проверка',
+          `${box(25,48,105,55,'ОДЗ','#ff897b')}${arrow(140,75,180,75)}${box(195,48,105,55,'× знаменатель','#ffd85a')}${arrow(310,75,350,75)}${box(365,48,85,55,'✓','#65e6a4')}`);
+      }
+      if (type === 'wordQuadratic') {
+        return visualCard(`Площадь прямоугольника: x · (x + 2)`,
+          `<rect x="105" y="45" width="250" height="70" fill="#0b2232" stroke="#67dcff" stroke-width="3"/><text x="230" y="38" text-anchor="middle" fill="#ffd85a" font-size="16">x + 2</text><text x="82" y="84" text-anchor="middle" fill="#ffd85a" font-size="16">x</text><text x="230" y="88" text-anchor="middle" fill="#eaf8ff" font-size="18">S = ${n*n+2*n}</text>`);
+      }
+      if (type === 'percent') {
+        return visualCard('Процентное изменение умножает величину на коэффициент',
+          `<rect x="45" y="70" width="150" height="35" fill="#193b50"/><rect x="45" y="70" width="225" height="35" fill="#67dcff"/><text x="120" y="58" text-anchor="middle" fill="#cbdde9" font-size="16">100%</text><text x="345" y="88" text-anchor="middle" fill="#ffd85a" font-size="20">× 1,1</text>`);
+      }
+      if (type === 'average') {
+        return visualCard('Среднее арифметическое — центр группы значений',
+          `<circle cx="120" cy="82" r="12" fill="#67dcff"/><circle cx="240" cy="82" r="12" fill="#ffd85a"/><circle cx="360" cy="82" r="12" fill="#65e6a4"/><line x1="120" y1="115" x2="360" y2="115" stroke="#cbdde9" stroke-width="2"/><circle cx="240" cy="115" r="7" fill="#fff"/>`);
+      }
+      if (type === 'motion' || type === 'work') {
+        const title = type === 'motion' ? 'S = vt: скорость × время' : 'A = pt: производительность × время';
+        return visualCard(title, `${box(30,48,120,55,type === 'motion' ? `${n+4} км/ч` : `${n+2} ед/ч`,'#67dcff')}${arrow(165,75,215,75)}${box(230,48,90,55,`${n} ч`,'#ffd85a')}${arrow(335,75,380,75)}${box(395,48,55,55,'S','#65e6a4')}`);
+      }
+      if (type === 'final') {
+        return visualCard('Финальный маршрут: выбери метод по структуре задачи',
+          `${box(25,48,100,55,'√','#67dcff')}${box(140,48,100,55,'f(x)','#ffd85a')}${box(255,48,100,55,'D','#65e6a4')}${box(370,48,80,55,'✓','#ff897b')}`);
+      }
       const highlightedY = {powers:n**3, direct:3*n, linear:3*n-2, coordinates:2*n-1, regions:2*n+5}[type] ?? 0;
       const yTick = Math.max(2,Math.ceil(highlightedY/5)), yMax = 5*yTick;
       const px = x => 240 + 35*x, py = y => 116 - 100*y/yMax;
@@ -2369,7 +2487,7 @@
           <div class="question-count">Условие</div>
           <p class="model-prompt"><strong>${renderMath(task.prompt)}</strong></p>
           ${topicPlot(type,n)}
-          ${level.id === 1 ? renderFractionComparison(n+1) : ''}
+          ${state.grade === '7' && level.id === 1 ? renderFractionComparison(n+1) : ''}
           <div class="model-solution">
             <div class="question-count">Решение по шагам</div>
             ${renderSteps(task.steps)}

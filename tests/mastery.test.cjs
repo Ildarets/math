@@ -124,6 +124,19 @@ test('every hologram explains at least two distinct steps and includes a calcula
   assert.match(run("topicPlot('powers', 3)"), /точка \(−3; −27\)/);
 });
 
+test('8th grade topics have topic-specific hologram visuals', () => {
+  const run = application();
+  run("setCourse('8'); badges = buildBadges();");
+  run(`for (const level of levels) {
+    const visual = topicPlot(level.viz, 3);
+    if (!visual || visual.length < 40) throw Error('Missing visual: ' + level.id + ' ' + level.title);
+  }`);
+  assert.match(run("topicPlot(levels[0].viz, 3)"), /Квадратный корень/);
+  assert.match(run("topicPlot(levels[6].viz, 3)"), /Сокращение общей части/);
+  assert.match(run("topicPlot(levels[23].viz, 3)"), /Дискриминант/);
+  assert.doesNotMatch(run("topicPlot(levels[0].viz, 3)"), /fraction-comparison/);
+});
+
 test('no prompt or correct answer repeats across the practice, duel and replay variants of a topic', () => {
   const run = application();
   run(`for (const level of levels) for (const mode of Object.keys(DIFFICULTIES)) {
